@@ -770,6 +770,7 @@
                     const title = form.querySelector(".visitor-title").value.trim();
                     const name = form.querySelector(".visitor-name").value.trim();
                     const surname = form.querySelector(".visitor-surname").value.trim();
+                    const cid = form.querySelector(".visitor-cid").value.trim();
                     const tel = form.querySelector(".visitor-tel").value.trim();
                     const cidDoc = form.querySelector(".visitor-id-card-doc");
                     const relDoc = form.querySelector(".visitor-relation-doc");
@@ -782,9 +783,18 @@
                     } else if (!title || !name || !surname) {
                         isValid = false;
                         errorMsg = `กรุณากรอก คำนำหน้า ชื่อ และนามสกุล ของ ญาติคนที่ ${idx+1} ให้ครบถ้วน`;
+                    } else if (!cid) {
+                        isValid = false;
+                        errorMsg = `กรุณากรอก เลขบัตรประจำตัวประชาชน 13 หลัก หรือ Passport No. ของ ญาติคนที่ ${idx+1}`;
+                    } else if (/^\d+$/.test(cid) && cid.length !== 13) {
+                        isValid = false;
+                        errorMsg = `เลขประจำตัวประชาชนของ ญาติคนที่ ${idx+1} ต้องมี 13 หลักพอดี (ท่านกรอกมา ${cid.length} หลัก)`;
                     } else if (!tel) {
                         isValid = false;
                         errorMsg = `กรุณากรอก เบอร์โทรศัพท์ ของ ญาติคนที่ ${idx+1}`;
+                    } else if (tel.replace(/\D/g, '').length < 9) {
+                        isValid = false;
+                        errorMsg = `เบอร์โทรศัพท์ของ ญาติคนที่ ${idx+1} ไม่ถูกต้อง (กรุณากรอกเบอร์โทรศัพท์ 9-10 หลัก)`;
                     } else if (!isEditMode && (!cidDoc || !cidDoc.files || cidDoc.files.length === 0)) {
                         isValid = false;
                         errorMsg = `กรุณาแนบรูปภาพบัตรประชาชน/สูติบัตร ของ ญาติคนที่ ${idx+1}`;
