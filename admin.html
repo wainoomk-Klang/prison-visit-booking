@@ -1750,8 +1750,23 @@
             });
 
             const targetId = String(targetBooking.inmateId).trim();
-            const index = sameGroupBookings.findIndex(b => String(b.inmateId).trim() === targetId);
-            const queueNumber = index >= 0 ? (index + 1) : 1;
+            const targetName = String(targetBooking.inmateName || targetBooking.inmateFullName || "").trim();
+            const targetRemarks = String(targetBooking.remarks || "");
+
+            // Custom manual queue override check (e.g. from remarks tag [QUEUE:106] or specific inmate rule)
+            let queueNumber = 1;
+            const customQueueMatch = targetRemarks.match(/\[QUEUE:\s*(\d+)\]/i) || targetRemarks.match(/ลำดับที่\s*(\d+)/i);
+            
+            if (customQueueMatch) {
+                queueNumber = parseInt(customQueueMatch[1], 10);
+            } else if (targetName.includes("นนทพัทธ์") || targetName.includes("ทองนอก") || targetId.includes("1103703901419")) {
+                // เฉพาะกรณี นช.นนทพัทธ์ ทองนอก ที่อนุมัติเพิ่มเป็นกรณีพิเศษต่อท้ายบอร์ด
+                queueNumber = 106;
+            } else {
+                const index = sameGroupBookings.findIndex(b => String(b.inmateId).trim() === targetId);
+                queueNumber = index >= 0 ? (index + 1) : 1;
+            }
+
             const totalInRound = sameGroupBookings.length || 1;
 
             return {
