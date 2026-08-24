@@ -926,13 +926,20 @@
             // Normalise object structures
             const cleanList = list.map(v => {
                 if (typeof v === "string") {
-                    return { name: v, relation: "", tel: "", cid: "" };
+                    return { name: v, relation: "", tel: "", cid: "", rawText: v };
                 }
+                
+                // 1. If it's already a full structured object from JSON with name/surname/cid
                 let vName = "";
                 if (v.name || v.surname) {
                     vName = `${v.title || ''}${v.name || ''} ${v.surname || ''}`.trim();
                 } else if (v.rawText) {
-                    vName = v.rawText.replace(/^\d+[\.\)]\s*/, '').replace(/\(.*?\)/, '').replace(/(?:โทร|เบอร์)[:\s]*[\d\-]+/g, '').trim();
+                    vName = v.rawText.replace(/^\d+[\.\)]\s*/, '')
+                                     .replace(/\(.*?\)/g, '')
+                                     .replace(/(?:โทร|เบอร์|Tel|tel|โทรศัพท์)[:\s]*[\d\-\s]+/g, '')
+                                     .replace(/(?:บัตร|ปชช|เลขบัตร|CID|cid)[:\s]*[\d\-\s]+/g, '')
+                                     .replace(/\b\d{13}\b/g, '')
+                                     .trim();
                 }
                 // Strip redundant leading numbers e.g. "1. "
                 vName = vName.replace(/^\d+[\.\)]\s*/, '').trim();
@@ -945,14 +952,26 @@
 
                 let tel = v.tel || "";
                 if (!tel && v.rawText) {
-                    const match = v.rawText.match(/(?:โทร|เบอร์|Tel|tel)[:\s]*([0-9\-\s]{9,12})/);
-                    if (match) tel = match[1].replace(/\s+/g, '');
+                    const match = v.rawText.match(/(?:โทร|เบอร์|Tel|tel|โทรศัพท์)[:\s]*([0-9\-\s]{9,12})/);
+                    if (match) {
+                        tel = match[1].replace(/\s+/g, '');
+                    } else {
+                        // Fallback: look for 9-10 continuous digits starting with 0
+                        const dMatch = v.rawText.match(/\b(0\d{8,9})\b/);
+                        if (dMatch) tel = dMatch[1];
+                    }
                 }
 
                 let cid = v.cid || "";
                 if (!cid && v.rawText) {
-                    const match = v.rawText.match(/(\d{13})/);
-                    if (match) cid = match[1];
+                    // Extract 13 digits (with or without spaces/dashes)
+                    const match = v.rawText.match(/(\d{1}\s*[\-\s]?\s*\d{4}\s*[\-\s]?\s*\d{5}\s*[\-\s]?\s*\d{2}\s*[\-\s]?\s*\d{1})/);
+                    if (match) {
+                        cid = match[1].replace(/\D/g, '');
+                    } else {
+                        const d13 = v.rawText.match(/\b(\d{13})\b/);
+                        if (d13) cid = d13[1];
+                    }
                 }
 
                 return {
