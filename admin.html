@@ -865,22 +865,120 @@
 
 
 
-        function parseVisitorsData(visitors) {
+        function parseVisitorsData(visitors, remarksFilter = "") {
+            let list = [];
             if (typeof visitors === 'string') {
                 const trimmed = visitors.trim();
                 if (trimmed.startsWith('[')) {
                     try {
                         const parsed = JSON.parse(trimmed);
-                        if (Array.isArray(parsed)) return parsed;
+                        if (Array.isArray(parsed)) list = parsed;
                     } catch(e) {}
                 } else if (trimmed.length > 0) {
                     const lines = trimmed.split('\n').filter(l => l.trim().length > 0);
-                    return lines.map(l => ({ rawText: l.trim() }));
+                    list = lines.map((line, idx) => {
+                        let l = line.trim();
+                        // Format: "1. นายสมชาย รักดี (บิดา) โทร: 0812345678" or "นายสมชาย (บิดา)"
+                        let cleanText = l.replace(/^\d+[\.\)]\s*/, '').trim();
+                        let rel = "";
+                        let tel = "";
+                        let cid = "";
+                        let name = cleanText;
+
+                        // Extract Phone
+                        const telMatch = cleanText.match(/(?:โทร|เบอร์|Tel|tel|โทรศัพท์)[:\s]*([0-9\-\s]{9,12})/);
+                        if (telMatch) {
+                            tel = telMatch[1].replace(/\s+/g, '');
+                            cleanText = cleanText.replace(telMatch[0], '').trim();
+                        }
+
+                        // Extract CID (13 digits)
+                        const cidMatch = cleanText.match(/(\d{13}|\d{1}\s*\d{4}\s*\d{5}\s*\d{2}\s*\d{1})/);
+                        if (cidMatch) {
+                            cid = cidMatch[1].replace(/\s+/g, '');
+                            cleanText = cleanText.replace(cidMatch[0], '').trim();
+                        }
+
+                        // Extract Relation from parentheses (xxx)
+                        const relMatch = cleanText.match(/\((.*?)\)/);
+                        if (relMatch) {
+                            rel = relMatch[1].trim();
+                            cleanText = cleanText.replace(/\(.*?\)/, '').trim();
+                        }
+
+                        name = cleanText.replace(/\s+/g, ' ').trim();
+
+                        return {
+                            name: name,
+                            title: "",
+                            surname: "",
+                            relation: rel,
+                            tel: tel,
+                            cid: cid,
+                            rawText: l
+                        };
+                    });
                 }
             } else if (Array.isArray(visitors)) {
-                return visitors;
+                list = visitors;
             }
-            return [];
+
+            // Normalise object structures
+            const cleanList = list.map(v => {
+                if (typeof v === "string") {
+                    return { name: v, relation: "", tel: "", cid: "" };
+                }
+                let vName = "";
+                if (v.name || v.surname) {
+                    vName = `${v.title || ''}${v.name || ''} ${v.surname || ''}`.trim();
+                } else if (v.rawText) {
+                    vName = v.rawText.replace(/^\d+[\.\)]\s*/, '').replace(/\(.*?\)/, '').replace(/(?:โทร|เบอร์)[:\s]*[\d\-]+/g, '').trim();
+                }
+                // Strip redundant leading numbers e.g. "1. "
+                vName = vName.replace(/^\d+[\.\)]\s*/, '').trim();
+
+                let relation = v.relation || "";
+                if (!relation && v.rawText) {
+                    const match = v.rawText.match(/\((.*?)\)/);
+                    if (match) relation = match[1].trim();
+                }
+
+                let tel = v.tel || "";
+                if (!tel && v.rawText) {
+                    const match = v.rawText.match(/(?:โทร|เบอร์|Tel|tel)[:\s]*([0-9\-\s]{9,12})/);
+                    if (match) tel = match[1].replace(/\s+/g, '');
+                }
+
+                let cid = v.cid || "";
+                if (!cid && v.rawText) {
+                    const match = v.rawText.match(/(\d{13})/);
+                    if (match) cid = match[1];
+                }
+
+                return {
+                    name: vName,
+                    relation: relation,
+                    tel: tel,
+                    cid: cid,
+                    rawText: v.rawText || vName
+                };
+            });
+
+            // Filter out disqualified relatives if remarks specify "ตัดสิทธิ์: ... ออก"
+            if (remarksFilter && typeof remarksFilter === "string" && remarksFilter.includes("ตัดสิทธิ์:")) {
+                const match = remarksFilter.match(/ตัดสิทธิ์:\s*(.*?)\s*ออก/);
+                const removedText = match ? match[1] : remarksFilter.replace("ตัดสิทธิ์:", "");
+                if (removedText) {
+                    return cleanList.filter(v => {
+                        const cleanItemName = (v.name || "").replace(/^(นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง)\s*/, '').trim();
+                        if (cleanItemName && removedText.includes(cleanItemName)) return false;
+                        if (v.name && removedText.includes(v.name)) return false;
+                        return true;
+                    });
+                }
+            }
+
+            return cleanList;
         }
 
         const VALID_RELATIONS = ["บิดา", "มารดา", "บุตร", "ภรรยา", "สามี", "แฟน", "คู่หมั้น", "ภริยา"];
@@ -1831,30 +1929,17 @@
                 roundText = "รอบบ่าย";
             }
 
-            // Parse visitors (up to 5)
-            const visitorsList = parseVisitorsData(booking.visitors);
+            // Parse visitors (up to 5) with automatic filtering of disqualified relatives
+            const visitorsList = parseVisitorsData(booking.visitors, booking.remarks || "");
             let visitorTableRows = "";
 
             for (let i = 0; i < 5; i++) {
                 const v = visitorsList[i];
                 if (v) {
-                    let vName = "";
-                    let relation = "";
-                    let tel = "";
-                    let cid = "";
-
-                    if (typeof v === "object" && v !== null) {
-                        if (v.name || v.surname) {
-                            vName = `${v.title || ''}${v.name || ''} ${v.surname || ''}`.trim();
-                            relation = v.relation || "";
-                            tel = v.tel || "";
-                            cid = v.cid || "";
-                        } else if (v.rawText) {
-                            vName = v.rawText;
-                        }
-                    } else if (v !== undefined && v !== null) {
-                        vName = String(v);
-                    }
+                    let vName = v.name || "";
+                    let relation = v.relation || "";
+                    let tel = v.tel || "";
+                    let cid = v.cid || "";
 
                     let formattedCid = cid;
                     const digitsOnly = String(cid).replace(/\D/g, "");
@@ -1866,6 +1951,8 @@
                     const telDigits = String(tel).replace(/\D/g, "");
                     if (telDigits.length === 10) {
                         formattedTel = `${telDigits.substring(0,2)}-${telDigits.substring(2,9)}-${telDigits[9]}`;
+                    } else if (telDigits.length === 9) {
+                        formattedTel = `${telDigits.substring(0,2)}-${telDigits.substring(2,8)}-${telDigits[8]}`;
                     }
 
                     visitorTableRows += `
@@ -2161,7 +2248,7 @@
                 const inmateName = b.inmateFullName || `${b.inmateTitle || ''}${b.inmateName || ''} ${b.inmateSurname || ''}`.trim();
                 const cleanInmateName = inmateName.replace(/^(น\.ข\.|นข\.|น\.ช\.|นช\.)\s*/, '');
                 
-                const visitorsList = parseVisitorsData(b.visitors);
+                const visitorsList = parseVisitorsData(b.visitors, b.remarks || "");
                 const visitorNames = visitorsList.map((v, i) => {
                     if (typeof v === "object" && v !== null) {
                         const name = (v.name || v.surname) ? `${v.title || ''}${v.name || ''} ${v.surname || ''}`.trim() : (v.rawText || "");
