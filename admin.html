@@ -1236,7 +1236,7 @@
                     const displayName = nameStr || `ญาติคนที่ ${idx+1}`;
 
                     visitorsHtml += `
-                        <div id="v_card_${idx}" style="border: 1px solid ${isValid ? '#cbd5e1' : '#fca5a5'}; border-radius:8px; padding:0.75rem; margin-top:0.5rem; background-color:${isValid ? 'white' : '#fff5f5'};">
+                        <div id="v_card_${idx}" style="border: 1px solid ${isValid ? '#cbd5e1' : '#fca5a5'}; border-radius:8px; padding:0.85rem; margin-top:0.6rem; background-color:${isValid ? 'white' : '#fff5f5'};">
                             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                                 <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; font-weight:bold; color:var(--primary-color);">
                                     <input type="checkbox" class="visitor-approve-checkbox" data-index="${idx}" checked onchange="onVisitorCheckToggle('${inmateId}')">
@@ -1244,11 +1244,22 @@
                                 </label>
                                 <span class="badge" style="${badgeStyle} font-size:0.75rem; padding:3px 8px; font-weight:bold;">${statusLabel}</span>
                             </div>
-                            ${(cidStr || telStr) ? `
-                                <div style="margin-top:0.4rem; font-size:0.85rem; color:#475569; padding-left:1.6rem;">
-                                    <span>เลขบัตรประชาชน: ${cidStr || 'ไม่ระบุ'} | เบอร์ติดต่อ: ${telStr || 'ไม่ระบุ'}</span>
+                            
+                            <!-- Admin editable fields for missing CID / Tel / Name -->
+                            <div style="margin-top:0.6rem; display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:0.6rem; padding-left:1.6rem;">
+                                <div>
+                                    <label style="font-size:0.75rem; font-weight:600; color:#475569; display:block; margin-bottom:2px;">
+                                        <i class="fa-solid fa-id-card"></i> เลขประจำตัวประชาชน (13 หลัก):
+                                    </label>
+                                    <input type="text" class="form-control visitor-edit-cid" data-index="${idx}" value="${cidStr}" placeholder="กรอกเลขบัตร 13 หลัก" maxlength="17" style="font-size:0.85rem; padding:4px 8px; height:auto; border-color:${cidStr ? '#cbd5e1' : '#f59e0b'}; background:${cidStr ? '#fff' : '#fffbeb'};">
                                 </div>
-                            ` : ''}
+                                <div>
+                                    <label style="font-size:0.75rem; font-weight:600; color:#475569; display:block; margin-bottom:2px;">
+                                        <i class="fa-solid fa-phone"></i> เบอร์โทรศัพท์:
+                                    </label>
+                                    <input type="text" class="form-control visitor-edit-tel" data-index="${idx}" value="${telStr}" placeholder="กรอกเบอร์โทรศัพท์" style="font-size:0.85rem; padding:4px 8px; height:auto;">
+                                </div>
+                            </div>
                         </div>
                     `;
                 });
@@ -1340,7 +1351,15 @@
                 checkboxes.forEach(chk => {
                     const i = parseInt(chk.getAttribute("data-index"));
                     if (chk.checked && currentModalVisitors[i]) {
-                        approvedVisitors.push(currentModalVisitors[i]);
+                        // Read updated/edited CID & Tel from input fields
+                        const cidInput = document.querySelector(`.visitor-edit-cid[data-index="${i}"]`);
+                        const telInput = document.querySelector(`.visitor-edit-tel[data-index="${i}"]`);
+                        
+                        const visitorData = Object.assign({}, currentModalVisitors[i]);
+                        if (cidInput) visitorData.cid = cidInput.value.trim();
+                        if (telInput) visitorData.tel = telInput.value.trim();
+
+                        approvedVisitors.push(visitorData);
                     }
                 });
 
