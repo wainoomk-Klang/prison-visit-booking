@@ -519,7 +519,7 @@ const STAFF_PREVIEW_KEY = "staff2570";
         document.body.innerHTML = `
             <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#0f172a,#1e3a8a); padding:1.5rem; font-family:'Prompt',sans-serif;">
                 <div style="background:#ffffff; max-width:520px; width:100%; border-radius:16px; padding:2.5rem 2rem; text-align:center; box-shadow:0 20px 45px rgba(0,0,0,0.3);">
-                    <img src="logo.png" alt="โลโก้ทัณฑสถานวัยหนุ่มกลาง" style="width:110px; height:110px; margin-bottom:1rem;">
+                    <img src="logo.png" alt="โลโก้ทัณฑสถานวัยหนุ่มกลาง" style="display:block; width:110px; height:110px; margin:0 auto 1rem auto;">
                     <div style="display:inline-block; background:#fef3c7; color:#b45309; padding:0.35rem 1rem; border-radius:999px; font-size:0.9rem; font-weight:600; margin-bottom:1rem;">
                         🔧 กำลังปรับปรุงระบบชั่วคราว
                     </div>
