@@ -25,10 +25,16 @@
         <!-- Rules Alert Box -->
         <div class="card alert alert-info">
             <h2 style="margin-top: 0; font-family: 'Prompt', sans-serif; font-size: 1.2rem; color: #1e3a8a;">
-                <i class="fa-solid fa-circle-info"></i> ประกาศหลักเกณฑ์การเยี่ยมญาติใกล้ชิด / Visit Rules & Regulations
+                <i class="fa-solid fa-circle-info"></i> ประกาศหลักเกณฑ์การเยี่ยมญาติใกล้ชิด “ของขวัญปีใหม่ พ.ศ. 2570” / Visit Rules & Regulations
             </h2>
-            <p>🗓️ <strong>ระยะเวลาเปิดจอง (Booking Period):</strong> 27 กรกฎาคม - 14 สิงหาคม 2569 / 27 Jul - 14 Aug 2026</p>
-            <p>🤝 <strong>กำหนดวันเข้าเยี่ยมใกล้ชิด (Visit Date):</strong> 24 - 28 สิงหาคม 2569 / 24 - 28 Aug 2026</p>
+            <p>🗓️ <strong>ระยะเวลาเปิดจอง (Booking Period):</strong> 28 ธันวาคม 2569 - 15 มกราคม 2570 (ปิดรับเวลา 12.00 น.) / 28 Dec 2026 - 15 Jan 2027 (Closes 12:00 PM)</p>
+            <p>🤝 <strong>กำหนดวันเข้าเยี่ยมใกล้ชิด (Visit Date):</strong> 27 - 29 มกราคม 2570 / 27 - 29 Jan 2027</p>
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:0.75rem 1rem; margin:0.75rem 0; font-size:0.9rem; line-height:1.6;">
+                <strong>📅 ตารางวันและรอบเวลาเข้าเยี่ยม (จำกัดรอบละ 300 คน):</strong><br>
+                • <strong>วันพุธที่ 27 มกราคม 2570:</strong> รอบเช้า แดน 1 | รอบบ่าย แดน 2<br>
+                • <strong>วันพฤหัสบดีที่ 28 มกราคม 2570:</strong> รอบเช้า แดน 3 | รอบบ่าย แดน 4<br>
+                • <strong>วันศุกร์ที่ 29 มกราคม 2570:</strong> รอบเช้า แดน 5 และ แดน 6 | รอบบ่าย แดน 7 และ แดน 8
+            </div>
             <div class="rules-container" style="margin-top: 1rem;">
                 <strong style="display: block; margin-bottom: 0.5rem;">⚠️ กฎระเบียบสำคัญและเอกสารที่ต้องจัดเตรียม / Required Documents:</strong>
                 <ul class="rules-list">
@@ -39,22 +45,25 @@
             </div>
         </div>
 
-        <!-- System Closed for New Bookings, but Open for Status Checking -->
+        <!-- Main Action Card -->
         <div class="card" style="text-align: center; padding: 2.5rem 1.5rem; background: #fff; border-top: 6px solid var(--secondary-color); box-shadow: 0 10px 25px rgba(0,0,0,0.06); border-radius: 12px; margin-bottom: 2rem;">
-            <div style="font-size: 3rem; color: #2563eb; margin-bottom: 0.75rem;">
-                <i class="fa-solid fa-clipboard-check"></i>
+            <div style="font-size: 3rem; color: #059669; margin-bottom: 0.75rem;">
+                <i class="fa-solid fa-calendar-check"></i>
             </div>
-            <h2 style="margin: 0 0 0.5rem 0; font-family: 'Prompt', sans-serif; font-size: 1.6rem; color: #1e293b; font-weight: 700;">
-                ระบบเปิดให้บริการ "ตรวจสอบสถานะการจอง"
+            <h2 id="portalStatusHeading" style="margin: 0 0 0.5rem 0; font-family: 'Prompt', sans-serif; font-size: 1.6rem; color: #1e293b; font-weight: 700;">
+                เปิดรับลงทะเบียนจองเยี่ยมญาติใกล้ชิด (รอบปีใหม่ 2570)
             </h2>
-            <p style="margin: 0 auto 1.5rem auto; font-size: 1rem; color: #64748b; max-width: 600px; line-height: 1.6;">
-                ขณะนี้ระบบ <strong>ปิดรับการลงทะเบียนจองสิทธิ์ใหม่ และปิดรับการแก้ไขข้อมูลแล้ว</strong><br>
-                ญาติสามารถคลิกปุ่มด้านล่างเพื่อ <strong>ตรวจสอบผลการอนุมัติ, วันที่ และรอบเวลาเข้าเยี่ยม</strong> ได้ตามปกติครับ
+            <p id="portalStatusDesc" style="margin: 0 auto 1.5rem auto; font-size: 1rem; color: #64748b; max-width: 600px; line-height: 1.6;">
+                เปิดรับลงทะเบียนตั้งแต่วันที่ <strong>28 ธันวาคม 2569 ถึง 15 มกราคม 2570 (ปิดรับเวลา 12.00 น.)</strong><br>
+                ญาติสามารถลงทะเบียนจองคิว หรือตรวจสอบสถานะการอนุมัติได้จากปุ่มด้านล่างครับ
             </p>
 
-            <div style="max-width: 380px; margin: 0 auto 1.5rem auto;">
-                <a href="status.html" class="btn btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 1rem 1.5rem; font-size: 1.15rem; font-weight: bold; background: linear-gradient(135deg, #1e40af, #2563eb); border: none; border-radius: 10px; color: #fff; text-decoration: none; box-shadow: 0 4px 15px rgba(37,99,235,0.35);">
-                    <i class="fa-solid fa-magnifying-glass"></i> คลิกตรวจสอบสถานะการจอง
+            <div style="max-width: 380px; margin: 0 auto 1.25rem auto; display: flex; flex-direction: column; gap: 0.85rem;">
+                <a id="btnGoBooking" href="booking.html" class="btn btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 1rem 1.5rem; font-size: 1.15rem; font-weight: bold; background: linear-gradient(135deg, #047857, #10b981); border: none; border-radius: 10px; color: #fff; text-decoration: none; box-shadow: 0 4px 15px rgba(16,185,129,0.35);">
+                    <i class="fa-solid fa-user-plus"></i> ลงทะเบียนจองเยี่ยมญาติใกล้ชิด
+                </a>
+                <a href="status.html" class="btn btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 1rem 1.5rem; font-size: 1.1rem; font-weight: bold; background: linear-gradient(135deg, #1e40af, #2563eb); border: none; border-radius: 10px; color: #fff; text-decoration: none; box-shadow: 0 4px 15px rgba(37,99,235,0.3);">
+                    <i class="fa-solid fa-magnifying-glass"></i> ตรวจสอบสถานะการจอง
                 </a>
             </div>
 

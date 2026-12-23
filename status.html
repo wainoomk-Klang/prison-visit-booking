@@ -131,7 +131,7 @@
             <h3 class="text-lg font-extrabold text-rose-800 mb-2">ปิดบริการตรวจสอบสถานะ & ยื่นแก้ไขเอกสาร</h3>
             <p class="text-sm text-rose-700 leading-relaxed font-medium">
                 ขณะนี้ระบบได้ปิดการสืบค้นข้อมูลและยื่นเอกสารแก้ไขเรียบร้อยแล้ว<br>
-                ขอขอบคุณญาติผู้เข้าเยี่ยมทุกท่านที่ร่วมมือในการลงทะเบียนเยี่ยมญาติใกล้ชิด ประจำปี 2569 ครับ
+                ขอขอบคุณญาติผู้เข้าเยี่ยมทุกท่านที่ร่วมมือในการลงทะเบียนเยี่ยมญาติใกล้ชิด ประจำปี 2570 ครับ
             </p>
             <a href="index.html" class="inline-flex items-center gap-2 mt-4 px-5 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-bold shadow-md hover:bg-slate-900 transition-all">
                 <i class="fa-solid fa-house"></i> กลับสู่หน้าหลักพอร์ทัล
@@ -646,7 +646,16 @@
         }
 
         function goToResubmit() {
-            alert("⚠️ ขณะนี้ระบบปิดรับการแก้ไขข้อมูลและยื่นเอกสารเพิ่มเติมแล้ว (เปิดให้บริการเฉพาะตรวจสอบผลการจองเท่านั้น)");
+            const deadline = new Date("2027-01-15T12:00:00+07:00");
+            if (new Date() >= deadline) {
+                alert("⚠️ ขณะนี้หมดเวลาการแก้ไขข้อมูลและยื่นเอกสารเพิ่มเติมแล้ว (ปิดรับวันที่ 15 มกราคม 2570 เวลา 12.00 น.)");
+                return;
+            }
+            if (currentInmateId) {
+                window.location.href = `booking.html?edit=true&inmateId=${encodeURIComponent(currentInmateId)}`;
+            } else {
+                window.location.href = "booking.html";
+            }
         }
 
         function updateTimeline(activeStep, statusColor) {

@@ -193,8 +193,8 @@ async function getBookings() {
                 if (text && text.trim().startsWith("{")) {
                     const result = JSON.parse(text);
                     if (result.status === "success" && Array.isArray(result.data)) {
-                        // Cache successful data
-                        try { localStorage.setItem("cached_bookings_backup", JSON.stringify(result.data)); } catch(e) {}
+                        // Cache successful data (New Year 2570 round)
+                        try { localStorage.setItem("cached_bookings_backup_2570", JSON.stringify(result.data)); } catch(e) {}
                         return result.data;
                     }
                 } else {
@@ -206,7 +206,7 @@ async function getBookings() {
         }
         // Fallback to last successful cloud cache if available
         try {
-            const cloudBackup = JSON.parse(localStorage.getItem("cached_bookings_backup") || "null");
+            const cloudBackup = JSON.parse(localStorage.getItem("cached_bookings_backup_2570") || "null");
             if (Array.isArray(cloudBackup) && cloudBackup.length > 0) {
                 return cloudBackup;
             }

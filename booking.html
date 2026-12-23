@@ -257,9 +257,12 @@
 
     <script src="app.js?v=1.3"></script>
     <script>
-        // บล็อกการเข้าถึงหน้าลงทะเบียนและแก้ไขข้อมูล 100%
-        alert("⚠️ ขณะนี้ระบบได้ปิดรับการลงทะเบียนจองสิทธิ์และปิดระบบยื่นแก้ไขข้อมูลเรียบร้อยแล้ว ขอขอบคุณครับ");
-        window.location.href = "index.html";
+        // ปิดรับลงทะเบียนอัตโนมัติในวันที่ 15 มกราคม 2570 เวลา 12.00 น. (เวลาไทย)
+        const BOOKING_DEADLINE = new Date("2027-01-15T12:00:00+07:00");
+        if (new Date() >= BOOKING_DEADLINE) {
+            alert("⚠️ ขณะนี้หมดเวลาการลงทะเบียนจองสิทธิ์แล้ว (ปิดรับวันที่ 15 มกราคม 2570 เวลา 12.00 น.) ขอขอบคุณครับ");
+            window.location.href = "index.html";
+        }
 
         let currentStep = 1;
         let selectedSlot = "";
@@ -467,16 +470,16 @@
             }
         }
 
-        // Map Zone to Dates/Times according to document
+        // Map Zone to Dates/Times for New Year 2570 (27 - 29 Jan 2570)
         const ZONE_DATA = {
-            "1": { date: "วันจันทร์ที่ 24 สิงหาคม 2569", options: ["am", "pm"] },
-            "2": { date: "วันอังคารที่ 25 สิงหาคม 2569", options: ["am", "pm"] },
-            "3": { date: "วันพุธที่ 26 สิงหาคม 2569", options: ["am", "pm"] },
-            "4": { date: "วันพฤหัสบดีที่ 27 สิงหาคม 2569", options: ["am", "pm"] },
-            "5": { date: "วันศุกร์ที่ 28 สิงหาคม 2569", options: ["am"] },
-            "6": { date: "วันศุกร์ที่ 28 สิงหาคม 2569", options: ["am"] },
-            "7": { date: "วันศุกร์ที่ 28 สิงหาคม 2569", options: ["pm"] },
-            "8": { date: "วันศุกร์ที่ 28 สิงหาคม 2569", options: ["pm"] }
+            "1": { date: "วันพุธที่ 27 มกราคม 2570", options: ["am"] },
+            "2": { date: "วันพุธที่ 27 มกราคม 2570", options: ["pm"] },
+            "3": { date: "วันพฤหัสบดีที่ 28 มกราคม 2570", options: ["am"] },
+            "4": { date: "วันพฤหัสบดีที่ 28 มกราคม 2570", options: ["pm"] },
+            "5": { date: "วันศุกร์ที่ 29 มกราคม 2570", options: ["am"] },
+            "6": { date: "วันศุกร์ที่ 29 มกราคม 2570", options: ["am"] },
+            "7": { date: "วันศุกร์ที่ 29 มกราคม 2570", options: ["pm"] },
+            "8": { date: "วันศุกร์ที่ 29 มกราคม 2570", options: ["pm"] }
         };
 
         async function updateTimeSlotsGrid() {
@@ -497,7 +500,13 @@
 
             zoneConf.options.forEach(opt => {
                 const key = `zone${zone}_${opt}`;
-                const bookedCount = slots[key] || 0;
+                let bookedCount = slots[key] || 0;
+                // Combined rounds share a 300-person quota (Zone 5+6 AM, Zone 7+8 PM)
+                if ((zone === "5" || zone === "6") && opt === "am") {
+                    bookedCount = (slots["zone5_am"] || 0) + (slots["zone6_am"] || 0);
+                } else if ((zone === "7" || zone === "8") && opt === "pm") {
+                    bookedCount = (slots["zone7_pm"] || 0) + (slots["zone8_pm"] || 0);
+                }
                 const limit = 300;
                 const isFull = bookedCount >= limit;
                 const label = opt === "am" ? "รอบเช้า (08.30 - 11.00 น.)" : "รอบบ่าย (12.30 - 15.00 น.)";

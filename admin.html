@@ -1895,9 +1895,6 @@
             
             if (customQueueMatch) {
                 queueNumber = parseInt(customQueueMatch[1], 10);
-            } else if (targetName.includes("นนทพัทธ์") || targetName.includes("ทองนอก") || targetId.includes("1103703901419")) {
-                // เฉพาะกรณี นช.นนทพัทธ์ ทองนอก ที่อนุมัติเพิ่มเป็นกรณีพิเศษต่อท้ายบอร์ด
-                queueNumber = 106;
             } else {
                 const index = sameGroupBookings.findIndex(b => String(b.inmateId).trim() === targetId);
                 queueNumber = index >= 0 ? (index + 1) : 1;
@@ -1924,21 +1921,21 @@
             const zone = booking.zone || "-";
             const zNum = parseInt(String(zone).replace(/\D/g, ""), 10);
             
-            // Map zone to actual scheduled visit date in August 2569
+            // Map zone to actual scheduled visit date in January 2570 (27-29 Jan 2570)
             const ZONE_SCHEDULE_MAP = {
-                1: { day: "24", month: "สิงหาคม", year: "2569" },
-                2: { day: "25", month: "สิงหาคม", year: "2569" },
-                3: { day: "26", month: "สิงหาคม", year: "2569" },
-                4: { day: "27", month: "สิงหาคม", year: "2569" },
-                5: { day: "28", month: "สิงหาคม", year: "2569" },
-                6: { day: "28", month: "สิงหาคม", year: "2569" },
-                7: { day: "28", month: "สิงหาคม", year: "2569" },
-                8: { day: "28", month: "สิงหาคม", year: "2569" }
+                1: { day: "27", month: "มกราคม", year: "2570" },
+                2: { day: "27", month: "มกราคม", year: "2570" },
+                3: { day: "28", month: "มกราคม", year: "2570" },
+                4: { day: "28", month: "มกราคม", year: "2570" },
+                5: { day: "29", month: "มกราคม", year: "2570" },
+                6: { day: "29", month: "มกราคม", year: "2570" },
+                7: { day: "29", month: "มกราคม", year: "2570" },
+                8: { day: "29", month: "มกราคม", year: "2570" }
             };
 
-            let visitDay = (ZONE_SCHEDULE_MAP[zNum] && ZONE_SCHEDULE_MAP[zNum].day) || "24";
-            let visitMonth = (ZONE_SCHEDULE_MAP[zNum] && ZONE_SCHEDULE_MAP[zNum].month) || "สิงหาคม";
-            let visitYear = (ZONE_SCHEDULE_MAP[zNum] && ZONE_SCHEDULE_MAP[zNum].year) || "2569";
+            let visitDay = (ZONE_SCHEDULE_MAP[zNum] && ZONE_SCHEDULE_MAP[zNum].day) || "27";
+            let visitMonth = (ZONE_SCHEDULE_MAP[zNum] && ZONE_SCHEDULE_MAP[zNum].month) || "มกราคม";
+            let visitYear = (ZONE_SCHEDULE_MAP[zNum] && ZONE_SCHEDULE_MAP[zNum].year) || "2570";
 
             const slotText = booking.slotText || "";
             
@@ -1947,7 +1944,11 @@
             if (dayMatch) {
                 visitDay = dayMatch[1];
             }
-            if (slotText.includes("สิงหาคม") || slotText.includes("ส.ค.")) {
+            if (slotText.includes("มกราคม") || slotText.includes("ม.ค.")) {
+                visitMonth = "มกราคม";
+            } else if (slotText.includes("ธันวาคม") || slotText.includes("ธ.ค.")) {
+                visitMonth = "ธันวาคม";
+            } else if (slotText.includes("สิงหาคม") || slotText.includes("ส.ค.")) {
                 visitMonth = "สิงหาคม";
             }
             const yearMatch = slotText.match(/(25\d{2})/);
@@ -1961,9 +1962,9 @@
                 roundText = "รอบเช้า";
             } else if (slotText.includes("บ่าย") || slotText.includes("pm") || (booking.slot && booking.slot.endsWith("pm"))) {
                 roundText = "รอบบ่าย";
-            } else if (zNum >= 1 && zNum <= 6) {
+            } else if (zNum === 1 || zNum === 3 || zNum === 5 || zNum === 6) {
                 roundText = "รอบเช้า";
-            } else if (zNum === 7 || zNum === 8) {
+            } else if (zNum === 2 || zNum === 4 || zNum === 7 || zNum === 8) {
                 roundText = "รอบบ่าย";
             }
 
