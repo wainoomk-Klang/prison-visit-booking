@@ -519,53 +519,53 @@ const STAFF_PREVIEW_KEY = "staff2570";
         document.body.style.margin = "0";
         document.body.innerHTML = `
             <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:#0b1528; background-image:radial-gradient(circle at 20% 20%, rgba(30,64,175,0.28), transparent 45%), radial-gradient(circle at 80% 80%, rgba(180,130,30,0.16), transparent 45%); padding:2rem 1.25rem; font-family:'Prompt', 'Sarabun', sans-serif; box-sizing:border-box;">
-                <div style="background:#ffffff; max-width:680px; width:100%; border-radius:14px; overflow:hidden; box-shadow:0 25px 60px rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.12);">
+                <div style="background:#ffffff; max-width:780px; width:100%; border-radius:16px; overflow:hidden; box-shadow:0 25px 60px rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.12);">
                     <!-- Official Gold Top Accent -->
-                    <div style="height:6px; background:linear-gradient(90deg, #9a7418 0%, #d4af37 50%, #9a7418 100%);"></div>
+                    <div style="height:8px; background:linear-gradient(90deg, #9a7418 0%, #d4af37 50%, #9a7418 100%);"></div>
 
                     <!-- Header Section -->
-                    <div style="background:#f8fafc; padding:2.25rem 2.25rem 1.75rem 2.25rem; text-align:center; border-bottom:1px solid #e2e8f0;">
-                        <img src="logo.png" alt="โลโก้ทัณฑสถานวัยหนุ่มกลาง" style="display:block; width:128px; height:128px; margin:0 auto 1.25rem auto; filter:drop-shadow(0 4px 10px rgba(15,23,42,0.15));">
-                        <h1 style="margin:0 0 0.35rem 0; font-size:2.1rem; font-weight:700; color:#0f172a; letter-spacing:-0.01em; line-height:1.25;">
+                    <div style="background:#f8fafc; padding:2.5rem 2.5rem 2rem 2.5rem; text-align:center; border-bottom:1px solid #e2e8f0;">
+                        <img src="logo.png" alt="โลโก้ทัณฑสถานวัยหนุ่มกลาง" style="display:block; width:145px; height:145px; margin:0 auto 1.25rem auto; filter:drop-shadow(0 4px 10px rgba(15,23,42,0.15));">
+                        <h1 style="margin:0 0 0.4rem 0; font-size:2.75rem; font-weight:700; color:#0f172a; letter-spacing:-0.01em; line-height:1.2;">
                             ทัณฑสถานวัยหนุ่มกลาง
                         </h1>
-                        <p style="margin:0; font-size:1.1rem; font-weight:500; color:#475569;">
+                        <p style="margin:0; font-size:1.3rem; font-weight:500; color:#475569;">
                             กรมราชทัณฑ์ กระทรวงยุติธรรม &bull; ระบบลงทะเบียนจองเยี่ยมญาติใกล้ชิดออนไลน์
                         </p>
                     </div>
 
                     <!-- Main Body -->
-                    <div style="padding:2.25rem 2.25rem 2rem 2.25rem; text-align:center;">
-                        <div style="display:inline-flex; align-items:center; gap:0.6rem; background:#fffbeb; color:#92400e; border:1px solid #fde68a; padding:0.5rem 1.25rem; border-radius:8px; font-size:1.15rem; font-weight:700; margin-bottom:1.25rem;">
+                    <div style="padding:2.5rem 2.5rem 2.25rem 2.5rem; text-align:center;">
+                        <div style="display:inline-flex; align-items:center; gap:0.75rem; background:#fffbeb; color:#92400e; border:1.5px solid #fde68a; padding:0.65rem 1.6rem; border-radius:10px; font-size:1.5rem; font-weight:700; margin-bottom:1.5rem;">
                             <i class="fa-solid fa-screwdriver-wrench"></i>
                             <span>ปิดปรับปรุงระบบชั่วคราว</span>
                         </div>
 
-                        <p style="margin:0 auto 1.75rem auto; font-size:1.2rem; color:#334155; line-height:1.75; max-width:540px;">
+                        <p style="margin:0 auto 2rem auto; font-size:1.45rem; color:#334155; line-height:1.75; max-width:640px;">
                             ขณะนี้ระบบอยู่ระหว่างการปรับปรุงและเตรียมฐานข้อมูล<br>
                             สำหรับการเยี่ยมญาติใกล้ชิด <strong>“ของขวัญปีใหม่ พ.ศ. 2570”</strong>
                         </p>
 
                         <!-- Official Schedule Box -->
-                        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:5px solid #1e3a8a; border-radius:10px; padding:1.35rem 1.5rem; text-align:left; margin-bottom:1.75rem;">
-                            <div style="font-size:1.05rem; font-weight:700; color:#1e3a8a; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.5rem;">
+                        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:6px solid #1e3a8a; border-radius:12px; padding:1.6rem 1.75rem; text-align:left; margin-bottom:2rem;">
+                            <div style="font-size:1.3rem; font-weight:700; color:#1e3a8a; margin-bottom:0.9rem; display:flex; align-items:center; gap:0.6rem;">
                                 <i class="fa-solid fa-calendar-days"></i>
                                 <span>กำหนดการเปิดให้บริการรอบปีใหม่ พ.ศ. 2570</span>
                             </div>
-                            <div style="font-size:1.15rem; color:#0f172a; line-height:1.85;">
-                                <div>• <strong>เปิดรับลงทะเบียนออนไลน์:</strong> 28 ธันวาคม 2569 – 15 มกราคม 2570 <span style="color:#b91c1c; font-weight:600;">(ปิดรับเวลา 12.00 น.)</span></div>
+                            <div style="font-size:1.4rem; color:#0f172a; line-height:1.9;">
+                                <div>• <strong>เปิดรับลงทะเบียนออนไลน์:</strong> 28 ธันวาคม 2569 – 15 มกราคม 2570 <span style="color:#b91c1c; font-weight:700;">(ปิดรับเวลา 12.00 น.)</span></div>
                                 <div>• <strong>กำหนดวันเข้าเยี่ยมใกล้ชิด:</strong> 27 – 29 มกราคม 2570</div>
                             </div>
                         </div>
 
                         <!-- Contact Box -->
-                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; padding-top:1.25rem; border-top:1px solid #e2e8f0; font-size:1.05rem;">
-                            <div style="color:#334155; display:flex; align-items:center; gap:0.5rem;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; padding-top:1.5rem; border-top:1px solid #e2e8f0; font-size:1.25rem;">
+                            <div style="color:#334155; display:flex; align-items:center; gap:0.6rem;">
                                 <i class="fa-solid fa-phone-volume" style="color:#1e3a8a;"></i>
                                 <span>สอบถามเพิ่มเติม โทร.</span>
-                                <a href="tel:021932339" style="color:#1e3a8a; font-weight:700; font-size:1.2rem; text-decoration:none;">02-193-2339</a>
+                                <a href="tel:021932339" style="color:#1e3a8a; font-weight:700; font-size:1.45rem; text-decoration:none;">02-193-2339</a>
                             </div>
-                            <a href="admin.html" style="color:#64748b; font-size:0.95rem; text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff;">
+                            <a href="admin.html" style="color:#64748b; font-size:1.05rem; text-decoration:none; display:inline-flex; align-items:center; gap:0.5rem; padding:0.55rem 1.1rem; border:1px solid #cbd5e1; border-radius:8px; background:#ffffff;">
                                 <i class="fa-solid fa-user-shield"></i>
                                 <span>สำหรับเจ้าหน้าที่</span>
                             </a>
