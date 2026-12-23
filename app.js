@@ -3,7 +3,7 @@
 
 // Paste your Google Apps Script Web App URL here after deploying:
 // Example: "https://script.google.com/macros/s/AKfycb.../exec"
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyBUY2dwsZhMQiL2u7OoQdpwZ4KkHCY5P6jiZVJRRT4jMMxuFZ-cz4GlX2nvwvLtiO-BQ/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzsK2nS7FrhD_c1qwfjD4MXO_iidxMRkVW72q0jhQG2VFB4z9iJUBLJs4hX8_0zW1KYUw/exec";
 
 // Check if Apps Script is configured
 function isProduction() {
