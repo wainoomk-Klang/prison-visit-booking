@@ -484,3 +484,63 @@ function formatThaiDate(dateStr) {
         minute: "2-digit"
     }) + " น.";
 }
+
+// ==========================================
+// Maintenance Mode Guard (Public Lock / Staff Preview)
+// ==========================================
+const MAINTENANCE_MODE = true;
+const STAFF_PREVIEW_KEY = "staff2570";
+
+(function initMaintenanceGuard() {
+    if (!MAINTENANCE_MODE) return;
+
+    const path = (window.location.pathname || "").toLowerCase();
+    // Always allow Admin Dashboard
+    if (path.includes("admin.html")) return;
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("preview") === STAFF_PREVIEW_KEY) {
+        sessionStorage.setItem("staff_preview_unlocked", "true");
+    }
+
+    if (sessionStorage.getItem("staff_preview_unlocked") === "true") {
+        // Show subtle top banner so staff knows maintenance mode is active for public
+        document.addEventListener("DOMContentLoaded", () => {
+            const banner = document.createElement("div");
+            banner.style.cssText = "background:#f59e0b; color:#1e293b; text-align:center; padding:8px 12px; font-family:'Prompt',sans-serif; font-size:0.9rem; font-weight:600; position:sticky; top:0; z-index:99999; box-shadow:0 2px 6px rgba(0,0,0,0.15);";
+            banner.innerHTML = '🔧 <strong>โหมดเจ้าหน้าที่ (Preview):</strong> ขณะนี้หน้าเว็บปิดปรับปรุงสำหรับบุคคลทั่วไปอยู่ — คุณสามารถทดสอบระบบได้ตามปกติ';
+            document.body.prepend(banner);
+        });
+        return;
+    }
+
+    // Block public access with a clean maintenance screen
+    const renderMaintenance = () => {
+        document.body.innerHTML = `
+            <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#0f172a,#1e3a8a); padding:1.5rem; font-family:'Prompt',sans-serif;">
+                <div style="background:#ffffff; max-width:520px; width:100%; border-radius:16px; padding:2.5rem 2rem; text-align:center; box-shadow:0 20px 45px rgba(0,0,0,0.3);">
+                    <img src="logo.png" alt="โลโก้ทัณฑสถานวัยหนุ่มกลาง" style="width:110px; height:110px; margin-bottom:1rem;">
+                    <div style="display:inline-block; background:#fef3c7; color:#b45309; padding:0.35rem 1rem; border-radius:999px; font-size:0.9rem; font-weight:600; margin-bottom:1rem;">
+                        🔧 กำลังปรับปรุงระบบชั่วคราว
+                    </div>
+                    <h1 style="margin:0 0 0.75rem 0; font-size:1.5rem; color:#0f172a;">ทัณฑสถานวัยหนุ่มกลาง</h1>
+                    <p style="margin:0 0 1.25rem 0; color:#475569; line-height:1.7; font-size:1rem;">
+                        ระบบลงทะเบียนจองเยี่ยมญาติใกล้ชิดออนไลน์<br>
+                        <strong>อยู่ระหว่างการปรับปรุงและเตรียมข้อมูล</strong><br>
+                        จะเปิดรับลงทะเบียนตั้งแต่วันที่ <strong>28 ธันวาคม 2569 – 15 มกราคม 2570</strong> (ปิดรับเวลา 12.00 น.)
+                    </p>
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.85rem; font-size:0.9rem; color:#64748b; margin-bottom:1.25rem;">
+                        📞 สอบถามข้อมูลเพิ่มเติม โทร. <a href="tel:021932339" style="color:#1e40af; font-weight:700; text-decoration:none;">02-193-2339</a>
+                    </div>
+                    <a href="admin.html" style="font-size:0.85rem; color:#64748b; text-decoration:underline;">สำหรับเจ้าหน้าที่ (Admin Login)</a>
+                </div>
+            </div>
+        `;
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", renderMaintenance);
+    } else {
+        renderMaintenance();
+    }
+})();
