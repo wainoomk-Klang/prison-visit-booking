@@ -311,7 +311,7 @@ function getBase64(file) {
                     let width = img.width;
                     let height = img.height;
 
-                    const maxDim = 900;
+                    const maxDim = 800;
                     if (width > maxDim || height > maxDim) {
                         if (width >= height) {
                             height = Math.round((height * maxDim) / width);
@@ -328,7 +328,7 @@ function getBase64(file) {
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.55);
                     resolve(dataUrl);
                 } catch (e) {
                     // Fallback to raw base64 if canvas processing fails
@@ -362,16 +362,21 @@ async function uploadAndSaveBooking(bookingData, rawFiles) {
                 visitors: []
             };
 
-            // Inmate house registration
-            if (rawFiles.inmateDoc) {
-                payload.inmateDocBase64 = await getBase64(rawFiles.inmateDoc);
-                payload.inmateDocName = `${bookingData.inmateId}_ทะเบียนบ้านผู้ต้องขัง.jpg`;
-            }
+            // Compress all files in parallel for faster mobile submission
+            const inmateDocPromise = rawFiles.inmateDoc
+                ? getBase64(rawFiles.inmateDoc)
+                : Promise.resolve("");
 
-            // Visitors files
-            for (let i = 0; i < bookingData.visitors.length; i++) {
-                const visitor = bookingData.visitors[i];
+            const visitorPromises = bookingData.visitors.map(async (visitor, i) => {
                 const rawVisFiles = rawFiles.visitors[i];
+                const [idCardBase64, relationBase64, extraBase64, extra2Base64, nameChangeBase64, surnameChangeBase64] = await Promise.all([
+                    rawVisFiles.idCard ? getBase64(rawVisFiles.idCard) : Promise.resolve(""),
+                    rawVisFiles.relationDoc ? getBase64(rawVisFiles.relationDoc) : Promise.resolve(""),
+                    rawVisFiles.extraDoc ? getBase64(rawVisFiles.extraDoc) : Promise.resolve(""),
+                    rawVisFiles.extraDoc2 ? getBase64(rawVisFiles.extraDoc2) : Promise.resolve(""),
+                    rawVisFiles.nameChangeDoc ? getBase64(rawVisFiles.nameChangeDoc) : Promise.resolve(""),
+                    rawVisFiles.surnameChangeDoc ? getBase64(rawVisFiles.surnameChangeDoc) : Promise.resolve("")
+                ]);
 
                 const visPayload = {
                     relation: visitor.relation,
@@ -381,28 +386,25 @@ async function uploadAndSaveBooking(bookingData, rawFiles) {
                     cid: visitor.cid,
                     tel: visitor.tel
                 };
+                if (idCardBase64) visPayload.idCardBase64 = idCardBase64;
+                if (relationBase64) visPayload.relationBase64 = relationBase64;
+                if (extraBase64) visPayload.extraBase64 = extraBase64;
+                if (extra2Base64) visPayload.extra2Base64 = extra2Base64;
+                if (nameChangeBase64) visPayload.nameChangeBase64 = nameChangeBase64;
+                if (surnameChangeBase64) visPayload.surnameChangeBase64 = surnameChangeBase64;
+                return visPayload;
+            });
 
-                if (rawVisFiles.idCard) {
-                    visPayload.idCardBase64 = await getBase64(rawVisFiles.idCard);
-                }
-                if (rawVisFiles.relationDoc) {
-                    visPayload.relationBase64 = await getBase64(rawVisFiles.relationDoc);
-                }
-                if (rawVisFiles.extraDoc) {
-                    visPayload.extraBase64 = await getBase64(rawVisFiles.extraDoc);
-                }
-                if (rawVisFiles.extraDoc2) {
-                    visPayload.extra2Base64 = await getBase64(rawVisFiles.extraDoc2);
-                }
-                if (rawVisFiles.nameChangeDoc) {
-                    visPayload.nameChangeBase64 = await getBase64(rawVisFiles.nameChangeDoc);
-                }
-                if (rawVisFiles.surnameChangeDoc) {
-                    visPayload.surnameChangeBase64 = await getBase64(rawVisFiles.surnameChangeDoc);
-                }
+            const [inmateDocBase64, visitorsPayloads] = await Promise.all([
+                inmateDocPromise,
+                Promise.all(visitorPromises)
+            ]);
 
-                payload.visitors.push(visPayload);
+            if (inmateDocBase64) {
+                payload.inmateDocBase64 = inmateDocBase64;
+                payload.inmateDocName = `${bookingData.inmateId}_ทะเบียนบ้านผู้ต้องขัง.jpg`;
             }
+            payload.visitors = visitorsPayloads;
 
             // Post to Apps Script
             const response = await fetch(APPS_SCRIPT_URL, {
