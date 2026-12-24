@@ -247,9 +247,10 @@ function doGet(e) {
 }
 
 // 2. รับข้อมูลลงทะเบียน / อัปเดตสถานะ (CREATE / UPDATE)
+// ปรับปรุงรองรับผู้ใช้งานพร้อมกันจำนวนมาก: แยกการอัปโหลดไฟล์ Drive ออกนอก Lock เพื่อไม่ให้คิวค้าง
 function doPost(e) {
   var lock = LockService.getScriptLock();
-  lock.tryLock(30000);
+  var lockAcquired = false;
 
   try {
     var data = JSON.parse(e.postData.contents);
@@ -257,6 +258,14 @@ function doPost(e) {
 
     // 2.1 อัปเดตสถานะคิวจอง (แอดมินอนุมัติ/ปฏิเสธ/ตัดสิทธิ์ญาติบางท่าน)
     if (data.action === "update_status") {
+      lockAcquired = lock.tryLock(25000);
+      if (!lockAcquired) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "ระบบกำลังบันทึกข้อมูลอื่นอยู่ กรุณากดบันทึกใหม่อีกครั้งใน 3 วินาทีครับ"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
       var rows = sheet.getDataRange().getValues();
       var targetKey = String(data.inmateId || "").trim();
       var targetCode = String(data.inmateCode || "").trim();
@@ -302,52 +311,42 @@ function doPost(e) {
     var inmateCode = String(data.inmateCode || "").trim();
     var inmateFullName = String(data.inmateFullName || "").trim();
 
-    var rows = sheet.getDataRange().getDisplayValues();
-    var existingRowIndex = -1;
+    // ตรวจสอบเบื้องต้นก่อนอัปโหลดไฟล์ (ไม่ต้องถือ Lock)
+    var preRows = sheet.getDataRange().getDisplayValues();
+    var preExistingRow = -1;
     var existingFolderUrl = "";
 
-    for (var i = 1; i < rows.length; i++) {
-      var rowInmateId = String(rows[i][1]).trim();
-      var rowInmateName = String(rows[i][2]).trim();
-      var isMatch = false;
-
-      if (rowInmateId !== "" && rowInmateId !== "-") {
-        if (rowInmateId === inmateCid || (inmateCode !== "" && rowInmateId === inmateCode)) {
-          isMatch = true;
-        }
+    for (var i = 1; i < preRows.length; i++) {
+      var rId = String(preRows[i][1]).trim();
+      var rName = String(preRows[i][2]).trim();
+      var matched = false;
+      if (rId !== "" && rId !== "-" && (rId === inmateCid || (inmateCode !== "" && rId === inmateCode))) matched = true;
+      if (!matched && inmateFullName !== "") {
+        var cRow = rName.replace(/\s+/g, "").toLowerCase();
+        var cTgt = inmateFullName.replace(/\s+/g, "").toLowerCase();
+        if (cRow.indexOf(cTgt) > -1 || cTgt.indexOf(cRow) > -1) matched = true;
       }
-
-      if (!isMatch && inmateFullName !== "") {
-        var cleanRowName = rowInmateName.replace(/\s+/g, "").toLowerCase();
-        var cleanTargetName = inmateFullName.replace(/\s+/g, "").toLowerCase();
-        if (cleanRowName.indexOf(cleanTargetName) > -1 || cleanTargetName.indexOf(cleanRowName) > -1) {
-          isMatch = true;
-        }
-      }
-
-      if (isMatch) {
-        var rowStatus = String(rows[i][7] || "").trim().toLowerCase();
-        var isRejected = (rowStatus === "rejected" || rowStatus.indexOf("ปฏิเสธ") > -1);
-
-        if (!isRejected) {
+      if (matched) {
+        var rStatus = String(preRows[i][7] || "").trim().toLowerCase();
+        if (rStatus !== "rejected" && rStatus.indexOf("ปฏิเสธ") === -1) {
           return ContentService.createTextOutput(JSON.stringify({
             status: "error",
-            message: "ผู้ต้องขัง " + rows[i][2] + " ได้รับการลงทะเบียนจองสิทธิ์เข้าเยี่ยมไปแล้วในระบบ (จำกัด 1 สิทธิ์ต่อผู้ต้องขัง 1 ท่าน) ไม่สามารถจองคิวซ้ำซ้อนได้ หากเอกสารเดิมถูกปฏิเสธจึงจะสามารถลงคิวจองสิทธิ์ใหม่ได้ครับ"
+            message: "ผู้ต้องขัง " + preRows[i][2] + " ได้รับการลงทะเบียนจองสิทธิ์เข้าเยี่ยมไปแล้วในระบบ (จำกัด 1 สิทธิ์ต่อผู้ต้องขัง 1 ท่าน) ไม่สามารถจองคิวซ้ำซ้อนได้ครับ"
           })).setMimeType(ContentService.MimeType.JSON);
         } else {
-          existingRowIndex = i + 1;
-          existingFolderUrl = String(rows[i][6]).trim();
+          preExistingRow = i + 1;
+          existingFolderUrl = String(preRows[i][6]).trim();
           break;
         }
       }
     }
 
-    // จัดการโฟลเดอร์ Google Drive (เก็บแยกในโฟลเดอร์ เยี่ยมใกล้ชิด_ปีใหม่_2570)
+    // อัปโหลดไฟล์ลง Google Drive โดยไม่ต้องถือ Lock (ทำให้หลายคนอัปโหลดพร้อมกันได้ ไม่ติดคอขวด!)
     var parentFolder = getRoundParentFolder();
     var inmateFolder;
     var folderUrl = "";
 
-    if (existingRowIndex > 0 && existingFolderUrl) {
+    if (preExistingRow > 0 && existingFolderUrl) {
       var folderId = existingFolderUrl.split("/").pop();
       try {
         inmateFolder = DriveApp.getFolderById(folderId);
@@ -366,31 +365,18 @@ function doPost(e) {
       folderUrl = inmateFolder.getUrl();
     }
 
-    // บันทึกไฟล์ภาพลง Drive
     if (data.inmateDocBase64) {
       saveFileToDrive(inmateFolder, data.inmateDocName || (inmateCid + "_เอกสารผู้ต้องขัง.jpg"), data.inmateDocBase64);
     }
 
     if (data.visitors && data.visitors.length > 0) {
       data.visitors.forEach(function(visitor, idx) {
-        if (visitor.idCardBase64) {
-          saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_บัตรประชาชน_" + visitor.cid, visitor.idCardBase64);
-        }
-        if (visitor.relationBase64) {
-          saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_ทะเบียนบ้าน_" + visitor.cid, visitor.relationBase64);
-        }
-        if (visitor.extraBase64) {
-          saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_ทะเบียนสมรส_" + visitor.cid, visitor.extraBase64);
-        }
-        if (visitor.extra2Base64) {
-          saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_หนังสือรับรอง_" + visitor.cid, visitor.extra2Base64);
-        }
-        if (visitor.nameChangeBase64) {
-          saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_ใบเปลี่ยนชื่อ_" + visitor.cid, visitor.nameChangeBase64);
-        }
-        if (visitor.surnameChangeBase64) {
-          saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_ใบเปลี่ยนนามสกุล_" + visitor.cid, visitor.surnameChangeBase64);
-        }
+        if (visitor.idCardBase64) saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_บัตรประชาชน_" + visitor.cid, visitor.idCardBase64);
+        if (visitor.relationBase64) saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_ทะเบียนบ้าน_" + visitor.cid, visitor.relationBase64);
+        if (visitor.extraBase64) saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_ทะเบียนสมรส_" + visitor.cid, visitor.extraBase64);
+        if (visitor.extra2Base64) saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_หนังสือรับรอง_" + visitor.cid, visitor.extra2Base64);
+        if (visitor.nameChangeBase64) saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_ใบเปลี่ยนชื่อ_" + visitor.cid, visitor.nameChangeBase64);
+        if (visitor.surnameChangeBase64) saveFileToDrive(inmateFolder, "ญาติ_" + (idx + 1) + "_ใบเปลี่ยนนามสกุล_" + visitor.cid, visitor.surnameChangeBase64);
       });
     }
 
@@ -404,16 +390,44 @@ function doPost(e) {
     var cleanVisitorsJson = "";
     if (data.visitors && data.visitors.length > 0) {
       var cleanVisitors = data.visitors.map(function(v) {
-        return {
-          relation: v.relation,
-          title: v.title,
-          name: v.name,
-          surname: v.surname,
-          cid: v.cid,
-          tel: v.tel
-        };
+        return { relation: v.relation, title: v.title, name: v.name, surname: v.surname, cid: v.cid, tel: v.tel };
       });
       cleanVisitorsJson = JSON.stringify(cleanVisitors);
+    }
+
+    // ถือ Lock เฉพาะตอนเขียนลง Google Sheets (ใช้เวลาไม่ถึง 0.5 วินาที!)
+    lockAcquired = lock.tryLock(25000);
+    if (!lockAcquired) {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "error",
+        message: "ขณะนี้มีผู้ลงทะเบียนพร้อมกันจำนวนมาก กรุณากดปุ่ม 'ยืนยันการส่งข้อมูล' ซ้ำอีกครั้งครับ"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var rows = sheet.getDataRange().getDisplayValues();
+    var existingRowIndex = -1;
+    for (var i = 1; i < rows.length; i++) {
+      var rowInmateId = String(rows[i][1]).trim();
+      var rowInmateName = String(rows[i][2]).trim();
+      var isMatch = false;
+      if (rowInmateId !== "" && rowInmateId !== "-" && (rowInmateId === inmateCid || (inmateCode !== "" && rowInmateId === inmateCode))) isMatch = true;
+      if (!isMatch && inmateFullName !== "") {
+        var cleanRowName = rowInmateName.replace(/\s+/g, "").toLowerCase();
+        var cleanTargetName = inmateFullName.replace(/\s+/g, "").toLowerCase();
+        if (cleanRowName.indexOf(cleanTargetName) > -1 || cleanTargetName.indexOf(cleanRowName) > -1) isMatch = true;
+      }
+      if (isMatch) {
+        var rowStatus = String(rows[i][7] || "").trim().toLowerCase();
+        if (rowStatus !== "rejected" && rowStatus.indexOf("ปฏิเสธ") === -1) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: "error",
+            message: "ผู้ต้องขัง " + rows[i][2] + " ได้รับการลงทะเบียนจองสิทธิ์เข้าเยี่ยมไปแล้วในระบบ ไม่สามารถจองซ้ำได้ครับ"
+          })).setMimeType(ContentService.MimeType.JSON);
+        } else {
+          existingRowIndex = i + 1;
+          break;
+        }
+      }
     }
 
     if (existingRowIndex > 0) {
@@ -455,7 +469,7 @@ function doPost(e) {
       message: error.toString()
     })).setMimeType(ContentService.MimeType.JSON);
   } finally {
-    lock.releaseLock();
+    if (lockAcquired) lock.releaseLock();
   }
 }
 

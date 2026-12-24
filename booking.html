@@ -653,7 +653,7 @@
                     </div>
                     <div class="form-group">
                         <label>เบอร์โทรศัพท์ / Phone Number *</label>
-                        <input type="tel" class="form-control visitor-tel" placeholder="เบอร์โทรศัพท์ / Phone No." maxlength="15" required>
+                        <input type="tel" class="form-control visitor-tel" placeholder="เช่น 0812345678 (10 หลัก)" maxlength="10" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" required>
                     </div>
                 </div>
 
@@ -832,6 +832,11 @@
                     const surname = form.querySelector(".visitor-surname").value.trim();
                     const cid = form.querySelector(".visitor-cid").value.trim();
                     const tel = form.querySelector(".visitor-tel").value.trim();
+                    if (!/^\d{10}$/.test(tel)) {
+                        isValid = false;
+                        errorMsg = `กรุณากรอกเบอร์โทรศัพท์ของญาติท่านที่ ${idx + 1} ให้ครบ 10 หลัก (ตัวเลขเท่านั้น)`;
+                        return;
+                    }
                     const cidDoc = form.querySelector(".visitor-id-card-doc");
                     const relDoc = form.querySelector(".visitor-relation-doc");
                     const extraDoc1 = form.querySelector(".visitor-extra-doc");

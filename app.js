@@ -311,10 +311,15 @@ function getBase64(file) {
                     let width = img.width;
                     let height = img.height;
 
-                    const maxWidth = 1200;
-                    if (width > maxWidth) {
-                        height = Math.round((height * maxWidth) / width);
-                        width = maxWidth;
+                    const maxDim = 900;
+                    if (width > maxDim || height > maxDim) {
+                        if (width >= height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
                     }
 
                     canvas.width = width;
@@ -323,7 +328,7 @@ function getBase64(file) {
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.62);
                     resolve(dataUrl);
                 } catch (e) {
                     // Fallback to raw base64 if canvas processing fails
