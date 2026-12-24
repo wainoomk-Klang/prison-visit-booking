@@ -180,26 +180,37 @@
                 </div>
             </div>
 
-            <!-- STEP 2: CHOOSE SLOT -->
+            <!-- STEP 2: CONFIRM FIXED SCHEDULE -->
             <div class="card form-step" id="step2" style="display:none;">
                 <h3 style="margin-top:0; font-family:'Prompt', sans-serif; border-bottom: 2px solid var(--primary-color); padding-bottom:0.5rem;">
-                    ขั้นตอนที่ 2: เลือกวันและรอบเวลาเข้าเยี่ยม <span style="font-size:0.9rem; font-weight:normal; color:var(--text-muted-light);">(Step 2: Select Time Slot)</span>
+                    ขั้นตอนที่ 2: ตรวจสอบและยืนยันกำหนดวัน-เวลาเข้าเยี่ยม <span style="font-size:0.9rem; font-weight:normal; color:var(--text-muted-light);">(Step 2: Confirm Visit Schedule)</span>
                 </h3>
                 
-                <div class="alert alert-info">
-                    <p style="margin:0;">📍 <strong>วันและรอบเวลาสำหรับแดนคุมขังของคุณ:</strong> ระบบคัดเลือกวันและรอบการเยี่ยมที่จัดแบ่งตามแดนคุมขัง (แดน <span id="zoneIndicator"></span>) ของผู้ต้องขังให้อัตโนมัติ จำกัดรอบละ 300 คน</p>
+                <div class="alert alert-info" style="margin-bottom:1.25rem;">
+                    <p style="margin:0; line-height:1.6;">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <strong>กำหนดการเข้าเยี่ยมตามแดนคุมขัง:</strong> ทัณฑสถานกำหนดวันและรอบเวลาเข้าเยี่ยมสำหรับผู้ต้องขัง <strong>แดน <span id="zoneIndicator"></span></strong> ไว้เรียบร้อยแล้ว (จำกัดรอบละ 300 คิว) กรุณาตรวจสอบและกดรับทราบด้านล่างครับ
+                    </p>
                 </div>
 
                 <div class="form-group">
-                    <label>เลือกวันและรอบเวลาที่สะดวกเข้าเยี่ยม / Select Visit Date & Time Slot:</label>
-                    <div class="time-grid" id="slotsContainer">
-                        <!-- slots will render dynamically -->
+                    <div id="slotsContainer">
+                        <!-- fixed schedule card will render dynamically -->
                     </div>
                 </div>
 
-                <div class="form-row" style="margin-top:2rem;">
+                <div id="scheduleAckWrapper" style="margin-top:1.25rem; display:none;">
+                    <label for="confirmScheduleCheck" style="display:flex; align-items:flex-start; gap:0.75rem; padding:1rem 1.15rem; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; cursor:pointer; transition:all 0.2s;">
+                        <input type="checkbox" id="confirmScheduleCheck" onchange="toggleScheduleAck()" style="width:20px; height:20px; margin-top:2px; accent-color:var(--primary-color); cursor:pointer; flex-shrink:0;">
+                        <span style="font-size:0.98rem; color:#0f172a; line-height:1.55; font-weight:500;">
+                            ข้าพเจ้าได้อ่านและ<strong>รับทราบกำหนดวันและรอบเวลาเข้าเยี่ยม</strong>ตามที่ทัณฑสถานกำหนดแล้ว และสามารถเดินทางมาเข้าเยี่ยมได้ตามวัน-เวลาดังกล่าว
+                        </span>
+                    </label>
+                </div>
+
+                <div class="form-row" style="margin-top:1.75rem;">
                     <button type="button" class="btn btn-secondary" onclick="goToStep(1)">ย้อนกลับ</button>
-                    <button type="button" class="btn btn-primary" onclick="goToStep(3)" id="btnNext2" disabled>ถัดไป</button>
+                    <button type="button" class="btn btn-primary" onclick="goToStep(3)" id="btnNext2" disabled>รับทราบและถัดไป</button>
                 </div>
             </div>
 
@@ -510,35 +521,70 @@
                 const limit = 300;
                 const isFull = bookedCount >= limit;
                 const label = opt === "am" ? "รอบเช้า (08.30 - 11.00 น.)" : "รอบบ่าย (12.30 - 15.00 น.)";
-                
-                html += `
-                    <div class="time-slot ${isFull ? 'disabled' : ''}" id="slot_${key}" onclick="selectSlot('${key}', '${zoneConf.date} ${label}', ${isFull})">
-                        <div>
-                            <strong>${zoneConf.date}</strong><br>
-                            <span>${label}</span>
+                const remaining = Math.max(0, limit - bookedCount);
+                    const percent = Math.min(100, Math.round((bookedCount / limit) * 100));
+                    const barColor = isFull ? "#ef4444" : (bookedCount >= 200 ? "#f59e0b" : "#10b981");
+                    const badgeBg = isFull ? "#fef2f2" : "#ecfdf5";
+                    const badgeColor = isFull ? "#b91c1c" : "#047857";
+                    const badgeText = isFull ? "เต็มแล้ว (ครบ 300 คิว)" : `ว่างอยู่ ${remaining} คิว`;
+
+                    html += `
+                    <div style="background:#ffffff; border:1.5px solid ${isFull ? '#fca5a5' : '#1e3a8a'}; border-radius:12px; overflow:hidden; box-shadow:0 4px 14px rgba(15,23,42,0.06);">
+                        <div style="background:${isFull ? '#991b1b' : '#1e3a8a'}; color:#ffffff; padding:0.75rem 1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                            <span style="font-weight:700; font-size:1rem;"><i class="fa-solid fa-calendar-check"></i> กำหนดการเข้าเยี่ยมของคุณ (แดน ${zone})</span>
+                            <span style="background:${badgeBg}; color:${badgeColor}; padding:0.2rem 0.75rem; border-radius:999px; font-size:0.85rem; font-weight:700;">${badgeText}</span>
                         </div>
-                        <div style="text-align: right;">
-                            <span>${bookedCount}/${limit} ท่าน</span><br>
-                            <span class="slot-status" style="color:var(--danger); font-weight:bold; font-size:0.85rem;">${isFull ? '● เต็มแล้ว' : ''}</span>
+                        <div style="padding:1.25rem 1.35rem;">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:1.1rem;">
+                                <div>
+                                    <div style="font-size:0.85rem; color:#64748b; margin-bottom:0.2rem;">วันที่เข้าเยี่ยม</div>
+                                    <div style="font-size:1.15rem; font-weight:700; color:#0f172a;">${zoneConf.date}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size:0.85rem; color:#64748b; margin-bottom:0.2rem;">ช่วงเวลาเข้าเยี่ยม</div>
+                                    <div style="font-size:1.15rem; font-weight:700; color:#1e3a8a;">${label}</div>
+                                </div>
+                            </div>
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.85rem 1rem;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.9rem; margin-bottom:0.45rem;">
+                                    <span style="color:#475569; font-weight:600;"><i class="fa-solid fa-users"></i> จำนวนผู้ลงทะเบียนในรอบนี้</span>
+                                    <span style="font-weight:700; color:${isFull ? '#b91c1c' : '#0f172a'};">${bookedCount} / ${limit} ท่าน</span>
+                                </div>
+                                <div style="width:100%; height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                                    <div style="width:${percent}%; height:100%; background:${barColor}; transition:width 0.3s;"></div>
+                                </div>
+                            </div>
+                            ${isFull ? `<p style="margin:0.85rem 0 0 0; color:#b91c1c; font-size:0.9rem; font-weight:600;"><i class="fa-solid fa-triangle-exclamation"></i> ขออภัย รอบเวลาของแดน ${zone} มีผู้ลงทะเบียนครบ 300 ท่านแล้ว ไม่สามารถลงทะเบียนเพิ่มได้</p>` : ''}
                         </div>
                     </div>
-                `;
+                    `;
+
+                    if (!isFull) {
+                        selectedSlot = key;
+                        selectedSlotText = `${zoneConf.date} ${label}`;
+                    } else {
+                        selectedSlot = "";
+                        selectedSlotText = "";
+                    }
             });
 
             container.innerHTML = html;
-            selectedSlot = "";
+            const ackWrap = document.getElementById("scheduleAckWrapper");
+            const ackCheck = document.getElementById("confirmScheduleCheck");
+            if (ackCheck) ackCheck.checked = false;
+            if (ackWrap) ackWrap.style.display = selectedSlot ? "block" : "none";
             document.getElementById("btnNext2").disabled = true;
         }
 
-        function selectSlot(key, text, isFull) {
-            if (isFull) return;
-
-            document.querySelectorAll(".time-slot").forEach(el => el.classList.remove("selected"));
-            document.getElementById(`slot_${key}`).classList.add("selected");
-            
-            selectedSlot = key;
-            selectedSlotText = text;
-            document.getElementById("btnNext2").disabled = false;
+        function toggleScheduleAck() {
+            const ackCheck = document.getElementById("confirmScheduleCheck");
+            const ackLabel = ackCheck ? ackCheck.closest("label") : null;
+            const isChecked = !!(ackCheck && ackCheck.checked);
+            if (ackLabel) {
+                ackLabel.style.borderColor = isChecked ? "#10b981" : "#cbd5e1";
+                ackLabel.style.background = isChecked ? "#ecfdf5" : "#f8fafc";
+            }
+            document.getElementById("btnNext2").disabled = !(isChecked && selectedSlot);
         }
 
         function addVisitorForm() {
@@ -760,8 +806,13 @@
             }
 
             if (step === 3) {
+                const ackCheck = document.getElementById("confirmScheduleCheck");
                 if (!selectedSlot) {
-                    showCustomAlert("กรุณาเลือกรอบเวลา", "กรุณาเลือกรอบเวลาเข้าเยี่ยมในแดนคุมขังก่อนไปขั้นตอนถัดไป", "warning");
+                    showCustomAlert("ไม่สามารถดำเนินการต่อได้", "รอบเวลาเข้าเยี่ยมของแดนนี้เต็มแล้ว", "warning");
+                    return;
+                }
+                if (ackCheck && !ackCheck.checked) {
+                    showCustomAlert("กรุณากดรับทราบ", "กรุณาติ๊กช่องรับทราบกำหนดวันและรอบเวลาเข้าเยี่ยมก่อนไปขั้นตอนถัดไป", "warning");
                     return;
                 }
             }
