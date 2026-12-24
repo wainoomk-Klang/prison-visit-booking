@@ -170,6 +170,19 @@ function doGet(e) {
         }
 
         if (isMatch) {
+          var totalQueues = data.length - 1;
+          var queueNumber = i;
+          var reviewedCount = 0;
+          var queuesAhead = 0;
+          for (var q = 1; q < data.length; q++) {
+            var qSt = String(data[q][7] || "").trim().toLowerCase();
+            var isDone = (qSt === "approved" || qSt === "rejected" || qSt.indexOf("อนุมัติ") > -1 || qSt.indexOf("ปฏิเสธ") > -1);
+            if (isDone) {
+              reviewedCount++;
+            } else if (q < i) {
+              queuesAhead++;
+            }
+          }
           return ContentService.createTextOutput(JSON.stringify({
             status: "success",
             found: true,
@@ -182,7 +195,11 @@ function doGet(e) {
               driveFolderUrl: data[i][6],
               status: data[i][7],
               remarks: data[i][9] || "",
-              visitorsJson: data[i][8] || ""
+              visitorsJson: data[i][8] || "",
+              queueNumber: queueNumber,
+              totalQueues: totalQueues,
+              reviewedCount: reviewedCount,
+              queuesAhead: queuesAhead
             }
           })).setMimeType(ContentService.MimeType.JSON);
         }
