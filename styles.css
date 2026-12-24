@@ -25,10 +25,11 @@
     --border-radius: 12px;
 }
 
-/* Light Theme (Default) */
+/* Light Theme (Default) - New Year 2570 Official Festive Edition */
 body {
     font-family: 'Sarabun', 'Prompt', sans-serif;
-    background-color: var(--bg-light);
+    background-color: #f8f9fc;
+    background-image: radial-gradient(circle at top center, rgba(212, 175, 55, 0.08), transparent 45%);
     color: var(--text-light);
     margin: 0;
     padding: 0;
@@ -45,11 +46,12 @@ body.dark-mode {
 }
 
 header {
-    background: linear-gradient(135deg, #1e3a8a, #0f172a);
+    background: linear-gradient(135deg, #0b1936 0%, #172d5e 52%, #0f1d3d 100%);
     color: white;
-    padding: 2rem 1rem;
+    padding: 2.25rem 1rem 2rem 1rem;
     text-align: center;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 6px 24px rgba(11, 25, 54, 0.25);
+    border-bottom: 4px solid #d4af37;
     position: relative;
     overflow: hidden;
 }
@@ -57,18 +59,35 @@ header {
 header::before {
     content: '';
     position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(30, 58, 138, 0.3) 0%, transparent 60%);
-    animation: rotateBg 20s linear infinite;
+    inset: 0;
+    background-image:
+        radial-gradient(2px 2px at 15% 25%, rgba(253, 230, 138, 0.85), transparent),
+        radial-gradient(2px 2px at 82% 20%, rgba(253, 230, 138, 0.8), transparent),
+        radial-gradient(1.5px 1.5px at 28% 72%, rgba(255, 255, 255, 0.65), transparent),
+        radial-gradient(2px 2px at 72% 68%, rgba(253, 230, 138, 0.75), transparent),
+        radial-gradient(1.5px 1.5px at 48% 18%, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(2.5px 2.5px at 90% 55%, rgba(212, 175, 55, 0.7), transparent),
+        radial-gradient(2px 2px at 8% 60%, rgba(212, 175, 55, 0.7), transparent),
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.22), transparent 55%);
+    pointer-events: none;
     z-index: 1;
 }
 
-@keyframes rotateBg {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+.ny-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(212, 175, 55, 0.22), rgba(253, 230, 138, 0.28), rgba(212, 175, 55, 0.22));
+    border: 1px solid rgba(253, 230, 138, 0.65);
+    color: #fef3c7;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
 }
 
 header * {
