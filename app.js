@@ -311,7 +311,7 @@ function getBase64(file) {
                     let width = img.width;
                     let height = img.height;
 
-                    const maxDim = 800;
+                    const maxDim = 1280;
                     if (width > maxDim || height > maxDim) {
                         if (width >= height) {
                             height = Math.round((height * maxDim) / width);
@@ -328,7 +328,7 @@ function getBase64(file) {
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
                     resolve(dataUrl);
                 } catch (e) {
                     // Fallback to raw base64 if canvas processing fails
@@ -346,39 +346,35 @@ function getBase64(file) {
     });
 }
 
-// Submit a new booking
-async function uploadAndSaveBooking(bookingData, rawFiles) {
+// Submit a new booking (Fast Parallel Upload with Crisp 1280px Quality)
+async function uploadAndSaveBooking(bookingData, rawFiles, onProgress) {
+    const report = (pct, text) => {
+        if (typeof onProgress === "function") onProgress(pct, text);
+    };
+
     if (isProduction()) {
         try {
-            // Process base64 uploads
-            const payload = {
-                action: "create",
-                inmateId: bookingData.inmateId,
-                inmateFullName: bookingData.inmateFullName,
-                zone: bookingData.zone,
-                grade: bookingData.grade,
-                slot: bookingData.slot,
-                slotText: bookingData.slotText,
-                visitors: []
-            };
+            report(5, "กำลังเตรียมและปรับความคมชัดรูปภาพ...");
 
-            // Compress all files in parallel for faster mobile submission
-            const inmateDocPromise = rawFiles.inmateDoc
-                ? getBase64(rawFiles.inmateDoc)
-                : Promise.resolve("");
+            // 1. Build list of all files to upload & compress in parallel
+            const fileTasks = [];
+            if (rawFiles.inmateDoc) {
+                fileTasks.push({
+                    fileName: `${bookingData.inmateId}_ทะเบียนบ้านผู้ต้องขัง.jpg`,
+                    file: rawFiles.inmateDoc
+                });
+            }
 
-            const visitorPromises = bookingData.visitors.map(async (visitor, i) => {
-                const rawVisFiles = rawFiles.visitors[i];
-                const [idCardBase64, relationBase64, extraBase64, extra2Base64, nameChangeBase64, surnameChangeBase64] = await Promise.all([
-                    rawVisFiles.idCard ? getBase64(rawVisFiles.idCard) : Promise.resolve(""),
-                    rawVisFiles.relationDoc ? getBase64(rawVisFiles.relationDoc) : Promise.resolve(""),
-                    rawVisFiles.extraDoc ? getBase64(rawVisFiles.extraDoc) : Promise.resolve(""),
-                    rawVisFiles.extraDoc2 ? getBase64(rawVisFiles.extraDoc2) : Promise.resolve(""),
-                    rawVisFiles.nameChangeDoc ? getBase64(rawVisFiles.nameChangeDoc) : Promise.resolve(""),
-                    rawVisFiles.surnameChangeDoc ? getBase64(rawVisFiles.surnameChangeDoc) : Promise.resolve("")
-                ]);
+            const cleanVisitors = bookingData.visitors.map((visitor, idx) => {
+                const rawVisFiles = rawFiles.visitors[idx] || {};
+                if (rawVisFiles.idCard) fileTasks.push({ fileName: `ญาติ_${idx + 1}_บัตรประชาชน_${visitor.cid}`, file: rawVisFiles.idCard });
+                if (rawVisFiles.relationDoc) fileTasks.push({ fileName: `ญาติ_${idx + 1}_ทะเบียนบ้าน_${visitor.cid}`, file: rawVisFiles.relationDoc });
+                if (rawVisFiles.extraDoc) fileTasks.push({ fileName: `ญาติ_${idx + 1}_ทะเบียนสมรส_${visitor.cid}`, file: rawVisFiles.extraDoc });
+                if (rawVisFiles.extraDoc2) fileTasks.push({ fileName: `ญาติ_${idx + 1}_หนังสือรับรอง_${visitor.cid}`, file: rawVisFiles.extraDoc2 });
+                if (rawVisFiles.nameChangeDoc) fileTasks.push({ fileName: `ญาติ_${idx + 1}_ใบเปลี่ยนชื่อ_${visitor.cid}`, file: rawVisFiles.nameChangeDoc });
+                if (rawVisFiles.surnameChangeDoc) fileTasks.push({ fileName: `ญาติ_${idx + 1}_ใบเปลี่ยนนามสกุล_${visitor.cid}`, file: rawVisFiles.surnameChangeDoc });
 
-                const visPayload = {
+                return {
                     relation: visitor.relation,
                     title: visitor.title,
                     name: visitor.name,
@@ -386,39 +382,88 @@ async function uploadAndSaveBooking(bookingData, rawFiles) {
                     cid: visitor.cid,
                     tel: visitor.tel
                 };
-                if (idCardBase64) visPayload.idCardBase64 = idCardBase64;
-                if (relationBase64) visPayload.relationBase64 = relationBase64;
-                if (extraBase64) visPayload.extraBase64 = extraBase64;
-                if (extra2Base64) visPayload.extra2Base64 = extra2Base64;
-                if (nameChangeBase64) visPayload.nameChangeBase64 = nameChangeBase64;
-                if (surnameChangeBase64) visPayload.surnameChangeBase64 = surnameChangeBase64;
-                return visPayload;
             });
 
-            const [inmateDocBase64, visitorsPayloads] = await Promise.all([
-                inmateDocPromise,
-                Promise.all(visitorPromises)
-            ]);
+            const encodedFiles = await Promise.all(
+                fileTasks.map(async (t) => ({
+                    fileName: t.fileName,
+                    base64Data: await getBase64(t.file)
+                }))
+            );
 
-            if (inmateDocBase64) {
-                payload.inmateDocBase64 = inmateDocBase64;
-                payload.inmateDocName = `${bookingData.inmateId}_ทะเบียนบ้านผู้ต้องขัง.jpg`;
-            }
-            payload.visitors = visitorsPayloads;
+            report(20, "กำลังบันทึกข้อมูลคิวลงระบบ...");
 
-            // Post to Apps Script
-            const response = await fetch(APPS_SCRIPT_URL, {
+            // 2. Create booking row & Drive folder first (fast, ~1-2 sec)
+            const createPayload = {
+                action: "create",
+                inmateId: bookingData.inmateId,
+                inmateFullName: bookingData.inmateFullName,
+                zone: bookingData.zone,
+                grade: bookingData.grade,
+                slot: bookingData.slot,
+                slotText: bookingData.slotText,
+                visitors: cleanVisitors
+            };
+
+            const createRes = await fetch(APPS_SCRIPT_URL, {
                 method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" }, // avoids CORS preflight triggers
-                body: JSON.stringify(payload)
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(createPayload)
             });
-            const result = await response.json();
-            return result;
+            const createResult = await createRes.json();
+
+            if (!createResult || createResult.status !== "success") {
+                return createResult;
+            }
+
+            // 3. Upload all photos in parallel batches of 3 (with 1 auto-retry per file)
+            const folderId = createResult.folderId;
+            const totalFiles = encodedFiles.length;
+            if (folderId && totalFiles > 0) {
+                let completed = 0;
+                const CONCURRENCY = 3;
+
+                const uploadOne = async (item) => {
+                    const send = async () => {
+                        const res = await fetch(APPS_SCRIPT_URL, {
+                            method: "POST",
+                            headers: { "Content-Type": "text/plain;charset=utf-8" },
+                            body: JSON.stringify({
+                                action: "upload_file",
+                                folderId: folderId,
+                                fileName: item.fileName,
+                                base64Data: item.base64Data
+                            })
+                        });
+                        const j = await res.json();
+                        if (!j || j.status !== "success") throw new Error(j ? j.message : "Upload failed");
+                    };
+                    try {
+                        await send();
+                    } catch (e) {
+                        // Retry once on transient network/Apps Script hiccup
+                        await new Promise(r => setTimeout(r, 800));
+                        await send();
+                    }
+                    completed++;
+                    const pct = 20 + Math.round((completed / totalFiles) * 80);
+                    report(pct, `กำลังอัปโหลดเอกสาร ${completed} / ${totalFiles} ไฟล์ (${pct}%)`);
+                };
+
+                report(25, `กำลังอัปโหลดเอกสาร 0 / ${totalFiles} ไฟล์...`);
+                for (let i = 0; i < totalFiles; i += CONCURRENCY) {
+                    const batch = encodedFiles.slice(i, i + CONCURRENCY);
+                    await Promise.all(batch.map(uploadOne));
+                }
+            }
+
+            report(100, "อัปโหลดเอกสารครบถ้วนเรียบร้อย!");
+            return createResult;
         } catch (e) {
             console.error("Failed to upload to Production server:", e);
             let errMsg = e.message || "";
             if (errMsg.includes("Load failed") || errMsg.includes("Failed to fetch") || errMsg.includes("NetworkError") || errMsg === "Load failed") {
-                errMsg = "ไฟล์เอกสารหรือรูปภาพมีขนาดใหญ่เกินไป หรือสัญญาณอินเทอร์เน็ตบนมือถือขัดข้องชั่วคราว<br><br>💡 <strong>คำแนะนำ:</strong> กรุณาใช้ไฟล์รูปถ่าย (JPG/PNG) โดยลองส่งรูปเข้า LINE แล้วเซฟกลับมาแนบส่งอีกครั้งครับ";
+                errMsg = "สัญญาณอินเทอร์เน็ตบนมือถือขัดข้องชั่วคราว กรุณากดปุ่ม 'ยืนยันการส่งข้อมูลการจองเยี่ยม' อีกครั้งครับ";
             } else {
                 errMsg = "ระบบขัดข้องในการเชื่อมต่อระบบฐานข้อมูล Google: " + errMsg;
             }

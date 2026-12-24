@@ -981,11 +981,18 @@
             btnBack.disabled = true;
             btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> กำลังส่งข้อมูลการจองเยี่ยม...`;
 
-            // Show full-screen loading modal
+            // Show full-screen loading modal with live progress
             document.getElementById("loadingModal").style.display = "flex";
+            const progBar = document.getElementById("uploadProgressBar");
+            const progText = document.getElementById("uploadProgressText");
+            if (progBar) progBar.style.width = "5%";
+            if (progText) progText.textContent = "กำลังเตรียมข้อมูล...";
 
             try {
-                const response = await uploadAndSaveBooking(bookingData, rawFiles);
+                const response = await uploadAndSaveBooking(bookingData, rawFiles, (pct, text) => {
+                    if (progBar) progBar.style.width = `${pct}%`;
+                    if (progText) progText.textContent = text;
+                });
 
                 // Hide full-screen loading modal
                 document.getElementById("loadingModal").style.display = "none";
@@ -1211,10 +1218,15 @@
         <div class="modal-content" style="max-width: 450px; text-align: center; border-top: 5px solid var(--primary-color);">
             <i class="fa-solid fa-spinner fa-spin" style="font-size: 4rem; color: var(--primary-color); margin-bottom: 1.5rem;"></i>
             <h3 style="margin: 0; font-family: 'Prompt', sans-serif; color: var(--text-light); font-size: 1.35rem;">กำลังส่งข้อมูลลงทะเบียน</h3>
-            <p style="margin-top: 1rem; font-size: 0.95rem; line-height: 1.6; color: var(--text-muted-light);">
-                ระบบกำลังส่งข้อมูลและอัปโหลดไฟล์หลักฐานไปยังคลาวด์ไดรฟ์<br>
-                <span style="font-size: 0.85rem; color: var(--text-muted-light); display: block; margin-top: 0.5rem;">*ความเร็วขึ้นอยู่กับขนาดรูปภาพและอินเทอร์เน็ตของท่าน*</span>
-                <strong style="color: var(--danger); font-size: 1.02rem; display: block; margin-top: 0.75rem;">กรุณารอสักครู่ และห้ามปิดหรือรีเฟรชหน้าจอนี้เด็ดขาด!</strong>
+            <div style="margin-top: 1rem;">
+                <div style="width:100%; height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                    <div id="uploadProgressBar" style="width:5%; height:100%; background:linear-gradient(90deg,#1e40af,#10b981); transition:width 0.3s;"></div>
+                </div>
+                <div id="uploadProgressText" style="margin-top:0.5rem; font-size:0.95rem; font-weight:600; color:#1e3a8a;">กำลังเตรียมข้อมูล...</div>
+            </div>
+            <p style="margin-top: 0.75rem; font-size: 0.9rem; line-height: 1.6; color: var(--text-muted-light);">
+                ระบบกำลังอัปโหลดเอกสารความละเอียดคมชัดไปยังคลาวด์ไดรฟ์<br>
+                <strong style="color: var(--danger); font-size: 0.98rem; display: block; margin-top: 0.5rem;">กรุณารอสักครู่ และห้ามปิดหรือรีเฟรชหน้าจอนี้เด็ดขาด!</strong>
             </p>
         </div>
     </div>

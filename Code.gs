@@ -271,6 +271,17 @@ function doPost(e) {
 
   try {
     var data = JSON.parse(e.postData.contents);
+
+    // 2.0 อัปโหลดไฟล์เอกสารเดี่ยวแบบขนาน (ไม่ต้องถือ Lock — เร็วกว่าเดิม 3-4 เท่า!)
+    if (data.action === "upload_file") {
+      var targetFolder = DriveApp.getFolderById(String(data.folderId || "").trim());
+      saveFileToDrive(targetFolder, String(data.fileName || "document.jpg"), data.base64Data);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        fileName: data.fileName
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     var sheet = SpreadsheetApp.openById(SHEET_ID).getSheets()[0];
 
     // 2.1 อัปเดตสถานะคิวจอง (แอดมินอนุมัติ/ปฏิเสธ/ตัดสิทธิ์ญาติบางท่าน)
@@ -477,6 +488,7 @@ function doPost(e) {
     return ContentService.createTextOutput(JSON.stringify({
       status: "success",
       driveLink: folderUrl,
+      folderId: inmateFolder.getId(),
       message: "ลงทะเบียนจองสิทธิ์สำเร็จ"
     })).setMimeType(ContentService.MimeType.JSON);
 
