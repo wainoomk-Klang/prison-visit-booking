@@ -587,39 +587,3 @@ const STAFF_PREVIEW_KEY = "staff2570";
         renderMaintenance();
     }
 })();
-
-// ==========================================
-// In-App Browser (Facebook / LINE) Notice Banner
-// ==========================================
-(function initInAppBrowserNotice() {
-    const ua = navigator.userAgent || navigator.vendor || "";
-    const isFacebook = /FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua);
-    const isLine = /\bLine\//i.test(ua);
-    if (!isFacebook && !isLine) return;
-
-    const appName = isFacebook ? "Facebook" : "LINE";
-    const isAndroid = /Android/i.test(ua);
-
-    document.addEventListener("DOMContentLoaded", () => {
-        if (document.getElementById("inAppBrowserBanner")) return;
-        const bar = document.createElement("div");
-        bar.id = "inAppBrowserBanner";
-        bar.style.cssText = "background:#fff7ed; border-bottom:2px solid #f97316; color:#9a3412; padding:0.75rem 1rem; font-family:'Prompt','Sarabun',sans-serif; font-size:0.88rem; line-height:1.5; position:sticky; top:0; z-index:99998; box-shadow:0 2px 8px rgba(0,0,0,0.1);";
-
-        const chromeUrl = isAndroid
-            ? `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`
-            : "";
-
-        bar.innerHTML = `
-            <div style="max-width:760px; margin:0 auto; display:flex; align-items:flex-start; justify-content:space-between; gap:0.75rem;">
-                <div>
-                    <strong><i class="fa-solid fa-circle-exclamation"></i> แนะนำสำหรับผู้เปิดผ่านแอป ${appName}:</strong>
-                    เพื่อให้แนบรูปภาพเอกสารได้ราบรื่นไม่ค้าง กรุณาแตะจุด 3 จุด (<strong>⋯</strong>) มุมขวาบน แล้วเลือก <strong>“เปิดในเบราว์เซอร์ภายนอก (Chrome / Safari)”</strong>
-                    ${isAndroid ? `<div style="margin-top:0.45rem;"><a href="${chromeUrl}" style="display:inline-block; background:#ea580c; color:#ffffff; padding:0.3rem 0.8rem; border-radius:6px; font-weight:600; font-size:0.85rem; text-decoration:none;"><i class="fa-brands fa-chrome"></i> กดเปิดด้วย Chrome ทันที</a></div>` : ''}
-                </div>
-                <button type="button" onclick="this.closest('#inAppBrowserBanner').remove()" style="background:none; border:none; color:#9a3412; font-size:1.1rem; cursor:pointer; padding:0 0.25rem; line-height:1;" aria-label="ปิด">✕</button>
-            </div>
-        `;
-        document.body.prepend(bar);
-    });
-})();
