@@ -38,7 +38,8 @@
     <style>
         body {
             font-family: 'Prompt', sans-serif;
-            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            background-color: #f8f9fc;
+            background-image: radial-gradient(circle at top center, rgba(212, 175, 55, 0.08), transparent 45%);
             min-height: 100vh;
         }
         .fade-in {
@@ -99,20 +100,21 @@
     <div class="fixed -top-32 -left-32 w-96 h-96 bg-blue-400/20 rounded-full blur-3xl pointer-events-none"></div>
     <div class="fixed -bottom-32 -right-32 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
-    <!-- Header Section -->
-    <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white py-8 px-4 text-center shadow-xl relative z-10 border-b border-blue-800/40">
-        <div class="max-w-md mx-auto flex flex-col items-center gap-3">
-            <div class="relative">
-                <img src="logo.png" alt="โลโก้ทัณฑสถานวัยหนุ่มกลาง" class="w-24 h-24 filter drop-shadow-xl relative z-10 hover:scale-105 transition-transform duration-300">
-                <div class="absolute inset-0 bg-blue-500/30 rounded-full blur-xl animate-pulse"></div>
-            </div>
+    <!-- Header Section (Royal Navy & Gold New Year 2570 Theme) -->
+    <header style="background:linear-gradient(135deg, #0b1936 0%, #172d5e 52%, #0f1d3d 100%); border-bottom:4px solid #d4af37;" class="text-white py-8 px-4 text-center shadow-xl relative z-10 overflow-hidden">
+        <div style="position:absolute; inset:0; background-image:radial-gradient(2px 2px at 15% 25%, rgba(253,230,138,0.85), transparent), radial-gradient(2px 2px at 82% 20%, rgba(253,230,138,0.8), transparent), radial-gradient(1.5px 1.5px at 28% 72%, rgba(255,255,255,0.65), transparent), radial-gradient(2px 2px at 72% 68%, rgba(253,230,138,0.75), transparent), radial-gradient(circle at 50% 0%, rgba(212,175,55,0.22), transparent 55%); pointer-events:none;"></div>
+        <div class="max-w-md mx-auto flex flex-col items-center gap-2.5 relative z-10">
+            <img src="logo.png" alt="โลโก้ทัณฑสถานวัยหนุ่มกลาง" class="w-24 h-24 filter drop-shadow-xl hover:scale-105 transition-transform duration-300">
             
             <h1 class="text-2xl font-extrabold tracking-wide mt-1 text-white drop-shadow-md">
                 ทัณฑสถานวัยหนุ่มกลาง
             </h1>
 
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold backdrop-blur-md shadow-inner animate-bounce">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <div style="background:linear-gradient(90deg, rgba(212,175,55,0.22), rgba(253,230,138,0.28), rgba(212,175,55,0.22)); border:1px solid rgba(253,230,138,0.65); color:#fef3c7;" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm">
+                <i class="fa-solid fa-star text-amber-300"></i>
+                <span>ตรวจสอบสถานะจองเยี่ยมญาติใกล้ชิด (ปีใหม่ 2570)</span>
+                <i class="fa-solid fa-star text-amber-300"></i>
+            </div>
                 <span>ระบบตรวจสอบสถานะการจองเยี่ยมญาติใกล้ชิด</span>
             </div>
 

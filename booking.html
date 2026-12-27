@@ -998,8 +998,21 @@
                 document.getElementById("loadingModal").style.display = "none";
 
                 if (response && response.status === "success") {
-                    showCustomAlert("ส่งข้อมูลลงทะเบียนสำเร็จ", "ส่งข้อมูลการจองเยี่ยมสำเร็จเรียบร้อยแล้วครับ!", "success", () => {
-                        window.location.href = "index.html";
+                    const successHtml = `
+                        <div style="text-align:left; background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #10b981; border-radius:10px; padding:0.9rem 1rem; margin:0.75rem 0; font-size:0.92rem; line-height:1.65; color:#0f172a;">
+                            <div><strong>ผู้ต้องขัง:</strong> ${bookingData.inmateFullName} (แดน ${bookingData.zone})</div>
+                            <div><strong>กำหนดวันเข้าเยี่ยม:</strong> ${bookingData.slotText}</div>
+                            <div><strong>จำนวนญาติที่ลงทะเบียน:</strong> ${bookingData.visitors.length} ท่าน</div>
+                            <div><strong>สถานะปัจจุบัน:</strong> <span style="color:#d97706; font-weight:700;">รอเจ้าหน้าที่ตรวจสอบเอกสาร</span></div>
+                        </div>
+                        <div style="text-align:left; font-size:0.88rem; color:#475569; line-height:1.65;">
+                            • ระบบได้รับข้อมูลและเอกสารหลักฐานของท่านครบถ้วนแล้ว<br>
+                            • ท่านสามารถกลับมาเช็คผลการอนุมัติได้ตลอดเวลาที่เมนู <strong>“ตรวจสอบสถานะการจอง”</strong><br>
+                            • <strong style="color:#1e3a8a;">แนะนำให้แคปหน้าจอนี้เก็บไว้เป็นหลักฐานครับ</strong>
+                        </div>
+                    `;
+                    showCustomAlert("ลงทะเบียนจองเยี่ยมสำเร็จ!", successHtml, "success", () => {
+                        window.location.href = "status.html";
                     });
                 } else {
                     const errMsg = (response && response.message) ? response.message : "ขออภัยด้วยครับ ระบบอาจจะหนาแน่นหรืออินเทอร์เน็ตขัดข้องชั่วคราว<br><br>💡 <strong>คำแนะนำ:</strong> กรุณาตรวจสอบสัญญาณเน็ตของท่าน และกดปุ่ม <strong>'ยืนยันการส่งข้อมูลการจองเยี่ยม'</strong> อีกครั้งหนึ่งเพื่อส่งใหม่ได้ทันทีโดยไม่ต้องกรอกข้อมูลใหม่ครับ";
