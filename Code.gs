@@ -349,10 +349,10 @@ function doPost(e) {
       var rName = String(preRows[i][2]).trim();
       var matched = false;
       if (rId !== "" && rId !== "-" && (rId === inmateCid || (inmateCode !== "" && rId === inmateCode))) matched = true;
-      if (!matched && inmateFullName !== "") {
+      if (!matched && inmateFullName !== "" && rName !== "") {
         var cRow = rName.replace(/\s+/g, "").toLowerCase();
         var cTgt = inmateFullName.replace(/\s+/g, "").toLowerCase();
-        if (cRow.indexOf(cTgt) > -1 || cTgt.indexOf(cRow) > -1) matched = true;
+        if (cRow !== "" && cRow === cTgt) matched = true;
       }
       if (matched) {
         var rStatus = String(preRows[i][7] || "").trim().toLowerCase();
@@ -439,10 +439,10 @@ function doPost(e) {
       var rowInmateName = String(rows[i][2]).trim();
       var isMatch = false;
       if (rowInmateId !== "" && rowInmateId !== "-" && (rowInmateId === inmateCid || (inmateCode !== "" && rowInmateId === inmateCode))) isMatch = true;
-      if (!isMatch && inmateFullName !== "") {
+      if (!isMatch && inmateFullName !== "" && rowInmateName !== "") {
         var cleanRowName = rowInmateName.replace(/\s+/g, "").toLowerCase();
         var cleanTargetName = inmateFullName.replace(/\s+/g, "").toLowerCase();
-        if (cleanRowName.indexOf(cleanTargetName) > -1 || cleanTargetName.indexOf(cleanRowName) > -1) isMatch = true;
+        if (cleanRowName !== "" && cleanRowName === cleanTargetName) isMatch = true;
       }
       if (isMatch) {
         var rowStatus = String(rows[i][7] || "").trim().toLowerCase();
