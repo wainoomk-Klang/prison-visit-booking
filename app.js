@@ -393,7 +393,35 @@ async function uploadAndSaveBooking(bookingData, rawFiles, onProgress) {
 
             report(20, "กำลังบันทึกข้อมูลคิวลงระบบ...");
 
-            // 2. Create booking row & Drive folder first (fast, ~1-2 sec)
+            // Helper: fetch with 3 auto-retries and randomized exponential backoff for peak spikes
+            const postWithRetry = async (bodyObj, maxRetries = 3) => {
+                let lastErr = null;
+                for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                    try {
+                        const res = await fetch(APPS_SCRIPT_URL, {
+                            method: "POST",
+                            headers: { "Content-Type": "text/plain;charset=utf-8" },
+                            body: JSON.stringify(bodyObj)
+                        });
+                        const j = await res.json();
+                        if (j && j.status === "success") return j;
+                        // Do not retry business-logic rejections (e.g. duplicate booking)
+                        if (j && j.message && (j.message.includes("ไม่สามารถจอง") || j.message.includes("ไปแล้วในระบบ"))) {
+                            return j;
+                        }
+                        lastErr = new Error(j ? j.message : "Server busy");
+                    } catch (err) {
+                        lastErr = err;
+                    }
+                    if (attempt < maxRetries) {
+                        const delay = (1200 * Math.pow(2, attempt)) + Math.floor(Math.random() * 800);
+                        await new Promise(r => setTimeout(r, delay));
+                    }
+                }
+                throw lastErr || new Error("Server busy");
+            };
+
+            // 2. Create booking row & Drive folder first (fast, ~1-2 sec, with auto-retry)
             const createPayload = {
                 action: "create",
                 inmateId: bookingData.inmateId,
@@ -405,46 +433,26 @@ async function uploadAndSaveBooking(bookingData, rawFiles, onProgress) {
                 visitors: cleanVisitors
             };
 
-            const createRes = await fetch(APPS_SCRIPT_URL, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify(createPayload)
-            });
-            const createResult = await createRes.json();
+            const createResult = await postWithRetry(createPayload, 3);
 
             if (!createResult || createResult.status !== "success") {
                 return createResult;
             }
 
-            // 3. Upload all photos in parallel batches of 3 (with 1 auto-retry per file)
+            // 3. Upload all photos in parallel batches of 2 (with 3 auto-retries per file)
             const folderId = createResult.folderId;
             const totalFiles = encodedFiles.length;
             if (folderId && totalFiles > 0) {
                 let completed = 0;
-                const CONCURRENCY = 3;
+                const CONCURRENCY = 2;
 
                 const uploadOne = async (item) => {
-                    const send = async () => {
-                        const res = await fetch(APPS_SCRIPT_URL, {
-                            method: "POST",
-                            headers: { "Content-Type": "text/plain;charset=utf-8" },
-                            body: JSON.stringify({
-                                action: "upload_file",
-                                folderId: folderId,
-                                fileName: item.fileName,
-                                base64Data: item.base64Data
-                            })
-                        });
-                        const j = await res.json();
-                        if (!j || j.status !== "success") throw new Error(j ? j.message : "Upload failed");
-                    };
-                    try {
-                        await send();
-                    } catch (e) {
-                        // Retry once on transient network/Apps Script hiccup
-                        await new Promise(r => setTimeout(r, 800));
-                        await send();
-                    }
+                    await postWithRetry({
+                        action: "upload_file",
+                        folderId: folderId,
+                        fileName: item.fileName,
+                        base64Data: item.base64Data
+                    }, 3);
                     completed++;
                     const pct = 20 + Math.round((completed / totalFiles) * 80);
                     report(pct, `กำลังอัปโหลดเอกสาร ${completed} / ${totalFiles} ไฟล์ (${pct}%)`);
