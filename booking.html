@@ -481,16 +481,16 @@
             }
         }
 
-        // Map Zone to Dates/Times for New Year 2570 (27 - 29 Jan 2570)
+        // Map Zone to Dates/Times for New Year 2570 (27 - 29 Jan 2570 - Official Poster)
         const ZONE_DATA = {
             "1": { date: "วันพุธที่ 27 มกราคม 2570", options: ["am"] },
             "2": { date: "วันพุธที่ 27 มกราคม 2570", options: ["pm"] },
-            "3": { date: "วันพฤหัสบดีที่ 28 มกราคม 2570", options: ["am"] },
-            "4": { date: "วันพฤหัสบดีที่ 28 มกราคม 2570", options: ["pm"] },
-            "5": { date: "วันศุกร์ที่ 29 มกราคม 2570", options: ["am"] },
-            "6": { date: "วันศุกร์ที่ 29 มกราคม 2570", options: ["am"] },
-            "7": { date: "วันศุกร์ที่ 29 มกราคม 2570", options: ["pm"] },
-            "8": { date: "วันศุกร์ที่ 29 มกราคม 2570", options: ["pm"] }
+            "3": { date: "วันศุกร์ที่ 29 มกราคม 2570", options: ["am"] },
+            "4": { date: "วันพฤหัสบดีที่ 28 มกราคม 2570", options: ["am"] },
+            "5": { date: "วันพฤหัสบดีที่ 28 มกราคม 2570", options: ["pm"] },
+            "6": { date: "วันพฤหัสบดีที่ 28 มกราคม 2570", options: ["pm"] },
+            "7": { date: "วันพฤหัสบดีที่ 28 มกราคม 2570", options: ["pm"] },
+            "8": { date: "วันพฤหัสบดีที่ 28 มกราคม 2570", options: ["pm"] }
         };
 
         async function updateTimeSlotsGrid() {
@@ -512,15 +512,14 @@
             zoneConf.options.forEach(opt => {
                 const key = `zone${zone}_${opt}`;
                 let bookedCount = slots[key] || 0;
-                // Combined rounds share a 300-person quota (Zone 5+6 AM, Zone 7+8 PM)
-                if ((zone === "5" || zone === "6") && opt === "am") {
-                    bookedCount = (slots["zone5_am"] || 0) + (slots["zone6_am"] || 0);
-                } else if ((zone === "7" || zone === "8") && opt === "pm") {
-                    bookedCount = (slots["zone7_pm"] || 0) + (slots["zone8_pm"] || 0);
+                // Combined round shares a 300-person quota (Zones 5+6+7+8 PM on 28 Jan 2570)
+                if (["5", "6", "7", "8"].includes(zone) && opt === "pm") {
+                    bookedCount = (slots["zone5_pm"] || 0) + (slots["zone6_pm"] || 0) + (slots["zone7_pm"] || 0) + (slots["zone8_pm"] || 0);
                 }
                 const limit = 300;
                 const isFull = bookedCount >= limit;
                 const label = opt === "am" ? "รอบเช้า (08.30 - 11.00 น.)" : "รอบบ่าย (12.30 - 15.00 น.)";
+                const regTimeLabel = opt === "am" ? "เวลาลงทะเบียนเข้าเยี่ยม: 07.00 - 09.00 น." : "เวลาลงทะเบียนเข้าเยี่ยม: 11.00 - 13.00 น.";
                 const remaining = Math.max(0, limit - bookedCount);
                     const percent = Math.min(100, Math.round((bookedCount / limit) * 100));
                     const barColor = isFull ? "#ef4444" : (bookedCount >= 200 ? "#f59e0b" : "#10b981");
@@ -543,6 +542,7 @@
                                 <div>
                                     <div style="font-size:0.85rem; color:#64748b; margin-bottom:0.2rem;">ช่วงเวลาเข้าเยี่ยม</div>
                                     <div style="font-size:1.15rem; font-weight:700; color:#1e3a8a;">${label}</div>
+                                    <div style="font-size:0.85rem; color:#b91c1c; font-weight:600; margin-top:0.2rem;"><i class="fa-solid fa-clock"></i> ${regTimeLabel}</div>
                                 </div>
                             </div>
                             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.85rem 1rem;">

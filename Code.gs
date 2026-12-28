@@ -13,16 +13,16 @@ function getSlotCode(zone, slotText) {
   var z = String(zone || "").trim();
   var text = String(slotText || "").trim();
 
-  // ตารางรอบปีใหม่ 2570:
+  // ตารางรอบปีใหม่ 2570 (ตามประกาศอย่างเป็นทางการ):
   // 27 ม.ค. 70: เช้า แดน 1 (zone1_am), บ่าย แดน 2 (zone2_pm)
-  // 28 ม.ค. 70: เช้า แดน 3 (zone3_am), บ่าย แดน 4 (zone4_pm)
-  // 29 ม.ค. 70: เช้า แดน 5,6 (zone5_am, zone6_am), บ่าย แดน 7,8 (zone7_pm, zone8_pm)
+  // 28 ม.ค. 70: เช้า แดน 4 (zone4_am), บ่าย แดน 5,6,7,8 (zone5_pm, zone6_pm, zone7_pm, zone8_pm)
+  // 29 ม.ค. 70: เช้า แดน 3 (zone3_am)
   if (z === "1") return "zone1_am";
   if (z === "2") return "zone2_pm";
   if (z === "3") return "zone3_am";
-  if (z === "4") return "zone4_pm";
-  if (z === "5") return "zone5_am";
-  if (z === "6") return "zone6_am";
+  if (z === "4") return "zone4_am";
+  if (z === "5") return "zone5_pm";
+  if (z === "6") return "zone6_pm";
   if (z === "7") return "zone7_pm";
   if (z === "8") return "zone8_pm";
 
