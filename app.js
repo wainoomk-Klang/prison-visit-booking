@@ -548,7 +548,7 @@ function formatThaiDate(dateStr) {
 // ==========================================
 // Maintenance Mode Guard (Public Lock / Staff Preview)
 // ==========================================
-const MAINTENANCE_MODE = true;
+const MAINTENANCE_MODE = false;
 const STAFF_PREVIEW_KEY = "staff2570";
 
 (function initMaintenanceGuard() {
