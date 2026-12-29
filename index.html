@@ -31,9 +31,9 @@
             <p>🗓️ <strong>ระยะเวลาเปิดจอง (Booking Period):</strong> 28 ธันวาคม 2569 - 15 มกราคม 2570 (ปิดรับเวลา 12.00 น.) / 28 Dec 2026 - 15 Jan 2027 (Closes 12:00 PM)</p>
             <p>🤝 <strong>กำหนดวันเข้าเยี่ยมใกล้ชิด (Visit Date):</strong> 27 - 29 มกราคม 2570 / 27 - 29 Jan 2027</p>
             <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:0.75rem 1rem; margin:0.75rem 0; font-size:0.9rem; line-height:1.65;">
-                <strong>📅 ตารางวันและรอบเวลาเข้าเยี่ยม (แดน 1 จำกัด 100 คน | แดนอื่นรอบละ 300 คน):</strong><br>
-                • <strong>วันพุธที่ 27 มกราคม 2570:</strong> รอบเช้า แดน 1 — <em>100 คน</em> (08.30–11.00 น.) | รอบบ่าย แดน 2 — <em>300 คน</em> (12.30–15.00 น.)<br>
-                • <strong>วันพฤหัสบดีที่ 28 มกราคม 2570:</strong> รอบเช้า แดน 4 — <em>300 คน</em> (08.30–11.00 น.) | รอบบ่าย แดน 5, 6, 7, 8 — <em>รวม 300 คน</em> (12.30–15.00 น.)<br>
+                <strong>📅 ตารางวันและรอบเวลาเข้าเยี่ยม (แดน 1–4 แดนละ 300 คน | แดน 5–8 แดนละ 100 คน):</strong><br>
+                • <strong>วันพุธที่ 27 มกราคม 2570:</strong> รอบเช้า แดน 1 — <em>300 คน</em> (08.30–11.00 น.) | รอบบ่าย แดน 2 — <em>300 คน</em> (12.30–15.00 น.)<br>
+                • <strong>วันพฤหัสบดีที่ 28 มกราคม 2570:</strong> รอบเช้า แดน 4 — <em>300 คน</em> (08.30–11.00 น.) | รอบบ่าย แดน 5, 6, 7, 8 — <em>แดนละ 100 คน</em> (12.30–15.00 น.)<br>
                 • <strong>วันศุกร์ที่ 29 มกราคม 2570:</strong> รอบเช้า แดน 3 — <em>300 คน</em> (08.30–11.00 น.)<br>
                 <span style="color:#b91c1c; font-weight:600;">⏰ เวลาลงทะเบียนเข้าเยี่ยม: รอบเช้า 07.00–09.00 น. | รอบบ่าย 11.00–13.00 น.</span>
             </div>
@@ -123,13 +123,15 @@
             if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลด...';
             try {
                 const slots = await getSlots();
-                const z5 = slots.zone5_pm || 0, z6 = slots.zone6_pm || 0, z7 = slots.zone7_pm || 0, z8 = slots.zone8_pm || 0;
                 const rounds = [
-                    { title: "แดน 1", date: "พุธ 27 ม.ค. 70", shift: "รอบเช้า 08.30–11.00 น.", booked: slots.zone1_am || 0, limit: 100, accent: "#38bdf8" },
+                    { title: "แดน 1", date: "พุธ 27 ม.ค. 70", shift: "รอบเช้า 08.30–11.00 น.", booked: slots.zone1_am || 0, limit: 300, accent: "#38bdf8" },
                     { title: "แดน 2", date: "พุธ 27 ม.ค. 70", shift: "รอบบ่าย 12.30–15.00 น.", booked: slots.zone2_pm || 0, limit: 300, accent: "#a78bfa" },
+                    { title: "แดน 3", date: "ศุกร์ 29 ม.ค. 70", shift: "รอบเช้า 08.30–11.00 น.", booked: slots.zone3_am || 0, limit: 300, accent: "#fb7185" },
                     { title: "แดน 4", date: "พฤหัสฯ 28 ม.ค. 70", shift: "รอบเช้า 08.30–11.00 น.", booked: slots.zone4_am || 0, limit: 300, accent: "#34d399" },
-                    { title: "แดน 5, 6, 7, 8", date: "พฤหัสฯ 28 ม.ค. 70", shift: "รอบบ่าย 12.30–15.00 น.", booked: z5 + z6 + z7 + z8, limit: 300, accent: "#fbbf24", sub: `ด.5: ${z5} • ด.6: ${z6} • ด.7: ${z7} • ด.8: ${z8}` },
-                    { title: "แดน 3", date: "ศุกร์ 29 ม.ค. 70", shift: "รอบเช้า 08.30–11.00 น.", booked: slots.zone3_am || 0, limit: 300, accent: "#fb7185" }
+                    { title: "แดน 5", date: "พฤหัสฯ 28 ม.ค. 70", shift: "รอบบ่าย 12.30–15.00 น.", booked: slots.zone5_pm || 0, limit: 100, accent: "#fbbf24" },
+                    { title: "แดน 6", date: "พฤหัสฯ 28 ม.ค. 70", shift: "รอบบ่าย 12.30–15.00 น.", booked: slots.zone6_pm || 0, limit: 100, accent: "#fbbf24" },
+                    { title: "แดน 7", date: "พฤหัสฯ 28 ม.ค. 70", shift: "รอบบ่าย 12.30–15.00 น.", booked: slots.zone7_pm || 0, limit: 100, accent: "#fbbf24" },
+                    { title: "แดน 8", date: "พฤหัสฯ 28 ม.ค. 70", shift: "รอบบ่าย 12.30–15.00 น.", booked: slots.zone8_pm || 0, limit: 100, accent: "#fbbf24" }
                 ];
 
                 grid.innerHTML = rounds.map(r => {

@@ -512,11 +512,7 @@
             zoneConf.options.forEach(opt => {
                 const key = `zone${zone}_${opt}`;
                 let bookedCount = slots[key] || 0;
-                // Combined round shares a 300-person quota (Zones 5+6+7+8 PM on 28 Jan 2570)
-                if (["5", "6", "7", "8"].includes(zone) && opt === "pm") {
-                    bookedCount = (slots["zone5_pm"] || 0) + (slots["zone6_pm"] || 0) + (slots["zone7_pm"] || 0) + (slots["zone8_pm"] || 0);
-                }
-                const limit = zone === "1" ? 100 : 300;
+                const limit = ["5", "6", "7", "8"].includes(zone) ? 100 : 300;
                 const isFull = bookedCount >= limit;
                 const label = opt === "am" ? "รอบเช้า (08.30 - 11.00 น.)" : "รอบบ่าย (12.30 - 15.00 น.)";
                 const regTimeLabel = opt === "am" ? "เวลาลงทะเบียนเข้าเยี่ยม: 07.00 - 09.00 น." : "เวลาลงทะเบียนเข้าเยี่ยม: 11.00 - 13.00 น.";
