@@ -1168,6 +1168,7 @@
                         <td>
                             <span class="badge ${badgeClass}">${badgeText}</span>
                             ${printStatusBadge}
+                            ${getReviewTimeBadgeHtml(booking.inmateId)}
                             ${cleanRemarksText(booking.remarks) ? `<br><small style="color:var(--danger); display:block; margin-top:4px; max-width:180px; white-space:normal; line-height:1.2;">เหตุผล: ${cleanRemarksText(booking.remarks)}</small>` : ''}
                         </td>
                         <td>
@@ -1195,10 +1196,50 @@
             tbody.innerHTML = html;
         }
 
+        const REVIEW_TIMES_KEY = "wainoom_review_times_map";
+        function getReviewTimesMap() {
+            try { return JSON.parse(localStorage.getItem(REVIEW_TIMES_KEY) || "{}"); } catch(e) { return {}; }
+        }
+        function recordReviewStart(inmateId) {
+            const k = String(inmateId || "").trim();
+            if (!k) return;
+            const map = getReviewTimesMap();
+            if (!map[k]) map[k] = {};
+            if (!map[k].start) map[k].start = new Date().toISOString();
+            localStorage.setItem(REVIEW_TIMES_KEY, JSON.stringify(map));
+        }
+        function recordReviewEnd(inmateId) {
+            const k = String(inmateId || "").trim();
+            if (!k) return;
+            const map = getReviewTimesMap();
+            if (!map[k]) map[k] = {};
+            const nowIso = new Date().toISOString();
+            if (!map[k].start) map[k].start = nowIso;
+            map[k].end = nowIso;
+            localStorage.setItem(REVIEW_TIMES_KEY, JSON.stringify(map));
+        }
+        function getReviewTimeBadgeHtml(inmateId) {
+            const k = String(inmateId || "").trim();
+            const rec = getReviewTimesMap()[k];
+            if (!rec || !rec.end) return "";
+            const fmtTime = iso => {
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return "";
+                return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            };
+            const sT = fmtTime(rec.start);
+            const eT = fmtTime(rec.end);
+            const diffSec = Math.max(0, Math.round((new Date(rec.end) - new Date(rec.start)) / 1000));
+            const durText = diffSec >= 60 ? `${Math.floor(diffSec / 60)} นาที` : `${diffSec} วิ`;
+            const dateLbl = new Date(rec.end).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+            return `<br><span class="badge" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; font-size:0.7rem; margin-top:4px; display:inline-block; font-weight:500;">⏱️ ${dateLbl} ${sT}–${eT} น. (${durText})</span>`;
+        }
+
         let activeModalBookingId = "";
         let currentModalVisitors = [];
 
         async function viewDetails(inmateId) {
+            recordReviewStart(inmateId);
             const bookings = await getBookings();
             const booking = bookings.find(b => String(b.inmateId).trim() === String(inmateId).trim());
             if (!booking) return;
@@ -1377,6 +1418,7 @@
             // 1. Optimistic update local memory
             const bookingObj = bookingsCache.find(b => String(b.inmateId).trim() === String(inmateId).trim());
             if (bookingObj) {
+                recordReviewEnd(inmateId);
                 bookingObj.status = "approved";
                 bookingObj.remarks = remarksNote;
                 bookingObj.visitors = approvedVisitors;
@@ -1432,6 +1474,7 @@
             // 1. อัปเดตข้อมูลสถานะในความทรงจำเบราว์เซอร์ทันที (Optimistic local update)
             const booking = bookingsCache.find(b => String(b.inmateId).trim() === String(inmateId).trim());
             if (booking) {
+                recordReviewEnd(inmateId);
                 booking.status = newStatus;
                 booking.remarks = remarks;
                 inmateName = booking.inmateName || booking.inmateFullName || "";
