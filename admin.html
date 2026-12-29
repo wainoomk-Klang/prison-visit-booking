@@ -1481,7 +1481,7 @@
                 conf.options.forEach(opt => {
                     const key = `zone${z}_${opt}`;
                     const booked = slotsCount[key] || 0;
-                    const limit = 300;
+                    const limit = z >= 5 ? 100 : 300;
                     const remaining = Math.max(0, limit - booked);
                     const label = opt === "am" ? "รอบเช้า (08.30-11.00)" : "รอบบ่าย (12.30-15.00)";
                     const percent = Math.min(100, Math.round((booked / limit) * 100));
@@ -1490,8 +1490,8 @@
                     let statusText = `คงเหลือ ${remaining} คิว`;
                     if (booked >= limit) {
                         barColor = "#ef4444";
-                        statusText = "🔴 เต็ม 300/300";
-                    } else if (booked >= 200) {
+                        statusText = `🔴 เต็ม ${limit}/${limit}`;
+                    } else if (percent >= 70) {
                         barColor = "#f59e0b";
                         statusText = `⚠️ หนาแน่น (เหลือ ${remaining})`;
                     }
@@ -1633,13 +1633,13 @@
                 conf.options.forEach(opt => {
                     const key = `zone${z}_${opt}`;
                     const booked = slotsCount[key] || 0;
-                    const limit = 300;
+                    const limit = z >= 5 ? 100 : 300;
                     const remaining = Math.max(0, limit - booked);
                     const label = opt === "am" ? "รอบเช้า (08.30 - 11.00 น.)" : "รอบบ่าย (12.30 - 15.00 น.)";
                     let statusBadge = `<span style="color:#10b981; font-weight:bold;">● ว่าง (เหลือ ${remaining} คิว)</span>`;
                     if (booked >= limit) {
-                        statusBadge = `<span style="color:#ef4444; font-weight:bold;">🔴 เต็มแล้ว (300/300)</span>`;
-                    } else if (booked >= 200) {
+                        statusBadge = `<span style="color:#ef4444; font-weight:bold;">🔴 เต็มแล้ว (${limit}/${limit})</span>`;
+                    } else if ((booked / limit) >= 0.7) {
                         statusBadge = `<span style="color:#f59e0b; font-weight:bold;">⚠️ หนาแน่น (เหลือ ${remaining} คิว)</span>`;
                     }
 
@@ -1697,7 +1697,7 @@
                         </tbody>
                     </table>
 
-                    <h4 style="border-bottom:2px solid var(--primary-color); padding-bottom:0.4rem; color:var(--primary-color); font-family:'Prompt', sans-serif;">2. สรุปสถานะโควตาการจองเยี่ยมคงเหลือ (จำกัดรอบละ 300 คิว)</h4>
+                    <h4 style="border-bottom:2px solid var(--primary-color); padding-bottom:0.4rem; color:var(--primary-color); font-family:'Prompt', sans-serif;">2. สรุปสถานะโควตาการจองเยี่ยมคงเหลือ (แดน 1–4 แดนละ 300 คิว | แดน 5–8 แดนละ 100 คิว)</h4>
                     <table style="width:100%; border-collapse:collapse; margin-bottom:1.5rem; font-size:0.85rem;">
                         <thead>
                             <tr style="background-color:rgba(0,0,0,0.05);">
