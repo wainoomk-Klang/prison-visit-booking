@@ -450,7 +450,10 @@
             updateTimeline(0);
         }
 
+        let currentInmateId = "";
+
         function renderBookingData(booking) {
+            currentInmateId = booking.inmateId || booking.inmateCode || booking.inmateCid || "";
             const statusCard = document.getElementById("statusCard");
             const statusIconBg = document.getElementById("statusIconBg");
             const statusIcon = document.getElementById("statusIcon");
@@ -697,7 +700,7 @@
                 alert("⚠️ ขณะนี้หมดเวลาการแก้ไขข้อมูลและยื่นเอกสารเพิ่มเติมแล้ว (ปิดรับวันที่ 15 มกราคม 2570 เวลา 12.00 น.)");
                 return;
             }
-            if (currentInmateId) {
+            if (typeof currentInmateId !== "undefined" && currentInmateId) {
                 window.location.href = `booking.html?edit=true&inmateId=${encodeURIComponent(currentInmateId)}`;
             } else {
                 window.location.href = "booking.html";
