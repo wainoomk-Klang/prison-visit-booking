@@ -31,10 +31,10 @@
             <p>🗓️ <strong>ระยะเวลาเปิดจอง (Booking Period):</strong> 28 ธันวาคม 2569 - 15 มกราคม 2570 (ปิดรับเวลา 12.00 น.) / 28 Dec 2026 - 15 Jan 2027 (Closes 12:00 PM)</p>
             <p>🤝 <strong>กำหนดวันเข้าเยี่ยมใกล้ชิด (Visit Date):</strong> 27 - 29 มกราคม 2570 / 27 - 29 Jan 2027</p>
             <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:0.75rem 1rem; margin:0.75rem 0; font-size:0.9rem; line-height:1.65;">
-                <strong>📅 ตารางวันและรอบเวลาเข้าเยี่ยม (จำกัดรอบละ 300 คน):</strong><br>
-                • <strong>วันพุธที่ 27 มกราคม 2570:</strong> รอบเช้า แดน 1 (08.30–11.00 น.) | รอบบ่าย แดน 2 (12.30–15.00 น.)<br>
-                • <strong>วันพฤหัสบดีที่ 28 มกราคม 2570:</strong> รอบเช้า แดน 4 (08.30–11.00 น.) | รอบบ่าย แดน 5, 6, 7, 8 (12.30–15.00 น.)<br>
-                • <strong>วันศุกร์ที่ 29 มกราคม 2570:</strong> รอบเช้า แดน 3 (08.30–11.00 น.)<br>
+                <strong>📅 ตารางวันและรอบเวลาเข้าเยี่ยม (แดน 1 จำกัด 100 คน | แดนอื่นรอบละ 300 คน):</strong><br>
+                • <strong>วันพุธที่ 27 มกราคม 2570:</strong> รอบเช้า แดน 1 — <em>100 คน</em> (08.30–11.00 น.) | รอบบ่าย แดน 2 — <em>300 คน</em> (12.30–15.00 น.)<br>
+                • <strong>วันพฤหัสบดีที่ 28 มกราคม 2570:</strong> รอบเช้า แดน 4 — <em>300 คน</em> (08.30–11.00 น.) | รอบบ่าย แดน 5, 6, 7, 8 — <em>รวม 300 คน</em> (12.30–15.00 น.)<br>
+                • <strong>วันศุกร์ที่ 29 มกราคม 2570:</strong> รอบเช้า แดน 3 — <em>300 คน</em> (08.30–11.00 น.)<br>
                 <span style="color:#b91c1c; font-weight:600;">⏰ เวลาลงทะเบียนเข้าเยี่ยม: รอบเช้า 07.00–09.00 น. | รอบบ่าย 11.00–13.00 น.</span>
             </div>
             <div class="rules-container" style="margin-top: 1rem;">
@@ -44,6 +44,29 @@
                     <li><strong>การแต่งกายสุภาพในวันเข้าเยี่ยม (Dress Code):</strong> แต่งกายสุภาพเรียบร้อย <u>ห้ามสวมกางเกงขาสั้น, เสื้อแขนกุด, เสื้อกล้าม, เสื้อรัดรูป หรือกระโปรงสั้น และห้ามใส่หมวก, เข็มขัด และเครื่องประดับทุกชนิด</u> <br><span style="font-size:0.85rem; color:#475569;">*Polite dress required. Shorts, tank tops, hats, belts, and jewelry are prohibited.</span></li>
                     <li><strong>สิ่งของต้องห้ามเด็ดขาด (Prohibited Items):</strong> <u>ห้ามนำโทรศัพท์มือถือ, เงินสด, สิ่งของผิดกฎหมาย และสิ่งของต้องห้ามทุกชนิด</u> เข้าพื้นที่เยี่ยมเด็ดขาด <br><span style="font-size:0.85rem; color:#475569;">*Mobile phones, cash, and weapons are strictly prohibited inside the visit area.</span></li>
                 </ul>
+            </div>
+        </div>
+
+        <!-- Live Quota Dashboard (Royal Navy & Gold New Year 2570 Style) -->
+        <div class="card" style="padding: 1.5rem 1.35rem; background: linear-gradient(145deg, #0b1830 0%, #132547 100%); color: #fff; border: 1px solid rgba(212,175,55,0.35); border-radius: 16px; box-shadow: 0 12px 30px rgba(11,24,48,0.18); margin-bottom: 2rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.15rem; padding-bottom:0.85rem; border-bottom:1px solid rgba(255,255,255,0.12);">
+                <div>
+                    <div style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.78rem; color:#fcd34d; font-weight:600; letter-spacing:0.03em; margin-bottom:0.2rem;">
+                        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#34d399; box-shadow:0 0 8px #34d399;"></span>
+                        LIVE QUOTA • อัปเดตยอดเรียลไทม์
+                    </div>
+                    <h2 style="margin:0; font-family:'Prompt', sans-serif; font-size:1.25rem; font-weight:700; color:#ffffff;">
+                        📊 สถานะคิวคงเหลือแต่ละแดน (รอบปีใหม่ พ.ศ. 2570)
+                    </h2>
+                </div>
+                <button type="button" onclick="loadPublicQuotaBoard()" id="btnRefreshQuota" style="background:rgba(255,255,255,0.1); color:#f8fafc; border:1px solid rgba(212,175,55,0.4); border-radius:999px; padding:0.4rem 0.95rem; font-family:'Prompt',sans-serif; font-size:0.82rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem;">
+                    <i class="fa-solid fa-rotate"></i> รีเฟรชยอดล่าสุด
+                </button>
+            </div>
+            <div id="publicQuotaGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.9rem;">
+                <div style="grid-column:1/-1; text-align:center; padding:1.5rem; color:#cbd5e1; font-size:0.92rem;">
+                    <i class="fa-solid fa-spinner fa-spin" style="color:#fcd34d;"></i> กำลังดึงข้อมูลคิวคงเหลือล่าสุด...
+                </div>
             </div>
         </div>
 
@@ -91,10 +114,72 @@
         <p>© 2026 ทัณฑสถานวัยหนุ่มกลาง กรมราชทัณฑ์ | ระบบลงทะเบียนจองสิทธิ์เยี่ยมญาติใกล้ชิด</p>
     </footer>
 
-    <script src="app.js?v=2574"></script>
+    <script src="app.js?v=2575"></script>
     <script>
+        async function loadPublicQuotaBoard() {
+            const grid = document.getElementById("publicQuotaGrid");
+            const btn = document.getElementById("btnRefreshQuota");
+            if (!grid) return;
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลด...';
+            try {
+                const slots = await getSlots();
+                const z5 = slots.zone5_pm || 0, z6 = slots.zone6_pm || 0, z7 = slots.zone7_pm || 0, z8 = slots.zone8_pm || 0;
+                const rounds = [
+                    { title: "แดน 1", date: "พุธ 27 ม.ค. 70", shift: "รอบเช้า 08.30–11.00 น.", booked: slots.zone1_am || 0, limit: 100, accent: "#38bdf8" },
+                    { title: "แดน 2", date: "พุธ 27 ม.ค. 70", shift: "รอบบ่าย 12.30–15.00 น.", booked: slots.zone2_pm || 0, limit: 300, accent: "#a78bfa" },
+                    { title: "แดน 4", date: "พฤหัสฯ 28 ม.ค. 70", shift: "รอบเช้า 08.30–11.00 น.", booked: slots.zone4_am || 0, limit: 300, accent: "#34d399" },
+                    { title: "แดน 5, 6, 7, 8", date: "พฤหัสฯ 28 ม.ค. 70", shift: "รอบบ่าย 12.30–15.00 น.", booked: z5 + z6 + z7 + z8, limit: 300, accent: "#fbbf24", sub: `ด.5: ${z5} • ด.6: ${z6} • ด.7: ${z7} • ด.8: ${z8}` },
+                    { title: "แดน 3", date: "ศุกร์ 29 ม.ค. 70", shift: "รอบเช้า 08.30–11.00 น.", booked: slots.zone3_am || 0, limit: 300, accent: "#fb7185" }
+                ];
+
+                grid.innerHTML = rounds.map(r => {
+                    const rem = Math.max(0, r.limit - r.booked);
+                    const pct = Math.min(100, Math.round((r.booked / r.limit) * 100));
+                    const isFull = rem <= 0;
+                    const isNear = !isFull && pct >= 75;
+                    const statusBg = isFull ? "rgba(239,68,68,0.22)" : (isNear ? "rgba(245,158,11,0.22)" : "rgba(16,185,129,0.2)");
+                    const statusCol = isFull ? "#fca5a5" : (isNear ? "#fde68a" : "#6ee7b7");
+                    const statusTxt = isFull ? "เต็มแล้ว" : (isNear ? "ใกล้เต็ม" : "เปิดรับจอง");
+                    const barGrad = isFull ? "linear-gradient(90deg,#ef4444,#f87171)" : (isNear ? "linear-gradient(90deg,#f59e0b,#fbbf24)" : `linear-gradient(90deg,${r.accent},#34d399)`);
+
+                    return `
+                        <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:1rem 1.05rem; display:flex; flex-direction:column; gap:0.6rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                                <span style="font-family:'Prompt',sans-serif; font-size:1.08rem; font-weight:700; color:#ffffff;">${r.title}</span>
+                                <span style="background:${statusBg}; color:${statusCol}; padding:0.18rem 0.6rem; border-radius:999px; font-size:0.72rem; font-weight:700;">${statusTxt}</span>
+                            </div>
+                            <div style="font-size:0.78rem; color:#cbd5e1; line-height:1.45;">
+                                <div><i class="fa-regular fa-calendar" style="color:${r.accent};"></i> ${r.date}</div>
+                                <div><i class="fa-regular fa-clock" style="color:${r.accent};"></i> ${r.shift}</div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:0.15rem;">
+                                <div>
+                                    <span style="font-size:0.72rem; color:#94a3b8; display:block;">จองแล้ว</span>
+                                    <strong style="font-size:1.2rem; color:#ffffff;">${r.booked}</strong>
+                                    <span style="font-size:0.78rem; color:#94a3b8;"> / ${r.limit}</span>
+                                </div>
+                                <div style="text-align:right;">
+                                    <span style="font-size:0.72rem; color:#94a3b8; display:block;">คงเหลือ</span>
+                                    <strong style="font-size:1.25rem; color:${isFull ? '#fca5a5' : '#6ee7b7'};">${rem}</strong>
+                                    <span style="font-size:0.75rem; color:#cbd5e1;"> คิว</span>
+                                </div>
+                            </div>
+                            <div style="width:100%; height:7px; background:rgba(255,255,255,0.12); border-radius:999px; overflow:hidden;">
+                                <div style="width:${pct}%; height:100%; background:${barGrad}; border-radius:999px; transition:width 0.4s ease;"></div>
+                            </div>
+                            ${r.sub ? `<div style="font-size:0.72rem; color:#cbd5e1; text-align:center; background:rgba(0,0,0,0.2); border-radius:6px; padding:0.25rem 0.4rem;">${r.sub}</div>` : ''}
+                        </div>
+                    `;
+                }).join("");
+            } catch (e) {
+                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:1rem; color:#fca5a5;">ไม่สามารถโหลดยอดคิวได้ชั่วคราว กรุณากดรีเฟรชอีกครั้ง</div>';
+            }
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-rotate"></i> รีเฟรชยอดล่าสุด';
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
             initTheme();
+            loadPublicQuotaBoard();
         });
     </script>
 </body>

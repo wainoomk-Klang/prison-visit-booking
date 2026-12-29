@@ -516,16 +516,16 @@
                 if (["5", "6", "7", "8"].includes(zone) && opt === "pm") {
                     bookedCount = (slots["zone5_pm"] || 0) + (slots["zone6_pm"] || 0) + (slots["zone7_pm"] || 0) + (slots["zone8_pm"] || 0);
                 }
-                const limit = 300;
+                const limit = zone === "1" ? 100 : 300;
                 const isFull = bookedCount >= limit;
                 const label = opt === "am" ? "รอบเช้า (08.30 - 11.00 น.)" : "รอบบ่าย (12.30 - 15.00 น.)";
                 const regTimeLabel = opt === "am" ? "เวลาลงทะเบียนเข้าเยี่ยม: 07.00 - 09.00 น." : "เวลาลงทะเบียนเข้าเยี่ยม: 11.00 - 13.00 น.";
                 const remaining = Math.max(0, limit - bookedCount);
                     const percent = Math.min(100, Math.round((bookedCount / limit) * 100));
-                    const barColor = isFull ? "#ef4444" : (bookedCount >= 200 ? "#f59e0b" : "#10b981");
+                    const barColor = isFull ? "#ef4444" : (percent >= 70 ? "#f59e0b" : "#10b981");
                     const badgeBg = isFull ? "#fef2f2" : "#ecfdf5";
                     const badgeColor = isFull ? "#b91c1c" : "#047857";
-                    const badgeText = isFull ? "เต็มแล้ว (ครบ 300 คิว)" : `ว่างอยู่ ${remaining} คิว`;
+                    const badgeText = isFull ? `เต็มแล้ว (ครบ ${limit} คิว)` : `ว่างอยู่ ${remaining} คิว`;
 
                     html += `
                     <div style="background:#ffffff; border:1.5px solid ${isFull ? '#fca5a5' : '#1e3a8a'}; border-radius:12px; overflow:hidden; box-shadow:0 4px 14px rgba(15,23,42,0.06);">
@@ -554,7 +554,7 @@
                                     <div style="width:${percent}%; height:100%; background:${barColor}; transition:width 0.3s;"></div>
                                 </div>
                             </div>
-                            ${isFull ? `<p style="margin:0.85rem 0 0 0; color:#b91c1c; font-size:0.9rem; font-weight:600;"><i class="fa-solid fa-triangle-exclamation"></i> ขออภัย รอบเวลาของแดน ${zone} มีผู้ลงทะเบียนครบ 300 ท่านแล้ว ไม่สามารถลงทะเบียนเพิ่มได้</p>` : ''}
+                            ${isFull ? `<p style="margin:0.85rem 0 0 0; color:#b91c1c; font-size:0.9rem; font-weight:600;"><i class="fa-solid fa-triangle-exclamation"></i> ขออภัย รอบเวลาของแดน ${zone} มีผู้ลงทะเบียนครบ ${limit} ท่านแล้ว ไม่สามารถลงทะเบียนเพิ่มได้</p>` : ''}
                         </div>
                     </div>
                     `;
