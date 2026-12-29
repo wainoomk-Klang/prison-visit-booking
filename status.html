@@ -198,13 +198,17 @@
             </div>
         </div>
 
-        <!-- Loading Indicator with Radar Spinner -->
-        <div id="loadingIndicator" class="hidden text-center py-12 bg-white/90 backdrop-blur-md rounded-card shadow-lg border border-blue-100 p-8 fade-in">
+        <!-- Loading Indicator with Radar Spinner & Progress Bar -->
+        <div id="loadingIndicator" class="hidden text-center py-10 bg-white/95 backdrop-blur-md rounded-card shadow-lg border border-blue-100 p-7 fade-in">
             <div class="flex flex-col items-center justify-center gap-4">
                 <div class="radar-spinner"></div>
-                <div>
+                <div class="w-full max-w-xs">
                     <h4 class="text-base font-bold text-slate-800">กำลังสืบค้นข้อมูลสถานะคิวจอง...</h4>
-                    <p class="text-xs text-slate-500 mt-1">โปรดรอสักครู่ ระบบกำลังเชื่อมโยงฐานข้อมูลทัณฑสถาน</p>
+                    <p class="text-xs text-slate-500 mt-1 mb-3">โปรดรอสักครู่ ระบบกำลังเชื่อมโยงฐานข้อมูลทัณฑสถาน</p>
+                    <div style="width:100%; height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                        <div style="width:65%; height:100%; background:linear-gradient(90deg,#1e3a8a,#2563eb,#d4af37); border-radius:999px; animation:statusLoadSlide 1.3s ease-in-out infinite;"></div>
+                    </div>
+                    <style>@keyframes statusLoadSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(170%); } }</style>
                 </div>
             </div>
         </div>
@@ -659,19 +663,28 @@
             
             let updatedDate = "-";
             if (booking.dateBooked) {
-                updatedDate = new Date(booking.dateBooked).toLocaleString('th-TH', { 
-                    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
-                }) + " น.";
+                const parsedDate = new Date(booking.dateBooked);
+                if (!isNaN(parsedDate.getTime())) {
+                    updatedDate = parsedDate.toLocaleString('th-TH', { 
+                        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+                    }) + " น.";
+                } else {
+                    updatedDate = String(booking.dateBooked);
+                }
             }
             document.getElementById("lastUpdated").innerText = updatedDate;
 
             // Set Timeline Active state
             updateTimeline(step, statusColor);
             
-            // Do not show resubmit button (View/Check only mode enabled by officer)
+            // Show resubmit button automatically when booking is rejected
             const resubmitContainer = document.getElementById("resubmitActionContainer");
             if (resubmitContainer) {
-                resubmitContainer.classList.add("hidden");
+                if (status === 'rejected') {
+                    resubmitContainer.classList.remove("hidden");
+                } else {
+                    resubmitContainer.classList.add("hidden");
+                }
             }
             
             // Refresh lucide icons
