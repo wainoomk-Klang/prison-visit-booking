@@ -1168,7 +1168,7 @@
                         <td>
                             <span class="badge ${badgeClass}">${badgeText}</span>
                             ${printStatusBadge}
-                            ${getReviewTimeBadgeHtml(booking.inmateId)}
+                            ${getReviewTimeBadgeHtml(booking.inmateId, booking.remarks)}
                             ${cleanRemarksText(booking.remarks) ? `<br><small style="color:var(--danger); display:block; margin-top:4px; max-width:180px; white-space:normal; line-height:1.2;">เหตุผล: ${cleanRemarksText(booking.remarks)}</small>` : ''}
                         </td>
                         <td>
@@ -1218,7 +1218,35 @@
             map[k].end = nowIso;
             localStorage.setItem(REVIEW_TIMES_KEY, JSON.stringify(map));
         }
-        function getReviewTimeBadgeHtml(inmateId) {
+        function cleanRemarksText(r) {
+            return String(r || "").replace(/\[\[T:[^\]]+\]\]/g, "").replace(/🖨️พิมพ์แล้ว|\[PRINTED\]/g, "").trim();
+        }
+        function extractReviewTimeFromRemarks(r) {
+            const m = String(r || "").match(/\[\[T:([^\]]+)\]\]/);
+            return m ? m[1] : "";
+        }
+        function buildRemarksWithTime(rawRemarks, inmateId) {
+            const clean = String(rawRemarks || "").replace(/\[\[T:[^\]]+\]\]/g, "").trim();
+            const k = String(inmateId || "").trim();
+            const rec = getReviewTimesMap()[k];
+            if (!rec || !rec.end) return clean;
+            const fmtTime = iso => {
+                const d = new Date(iso);
+                return isNaN(d.getTime()) ? "" : d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            };
+            const sT = fmtTime(rec.start);
+            const eT = fmtTime(rec.end);
+            const diffSec = Math.max(0, Math.round((new Date(rec.end) - new Date(rec.start)) / 1000));
+            const durText = diffSec >= 60 ? `${Math.floor(diffSec / 60)} นาที` : `${diffSec} วิ`;
+            const dateLbl = new Date(rec.end).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+            const tag = `[[T:${dateLbl} ${sT}–${eT} น. (${durText})]]`;
+            return clean ? `${clean} ${tag}` : tag;
+        }
+        function getReviewTimeBadgeHtml(inmateId, remarks) {
+            const fromServer = extractReviewTimeFromRemarks(remarks);
+            if (fromServer) {
+                return `<br><span class="badge" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; font-size:0.7rem; margin-top:4px; display:inline-block; font-weight:500;">⏱️ ${fromServer}</span>`;
+            }
             const k = String(inmateId || "").trim();
             const rec = getReviewTimesMap()[k];
             if (!rec || !rec.end) return "";
@@ -1415,12 +1443,14 @@
             const remarksNote = document.getElementById("modalRemarksInput").value.trim();
 
             let inmateName = "";
+            let finalRemarks = remarksNote;
             // 1. Optimistic update local memory
             const bookingObj = bookingsCache.find(b => String(b.inmateId).trim() === String(inmateId).trim());
             if (bookingObj) {
                 recordReviewEnd(inmateId);
+                finalRemarks = buildRemarksWithTime(remarksNote, inmateId);
                 bookingObj.status = "approved";
-                bookingObj.remarks = remarksNote;
+                bookingObj.remarks = finalRemarks;
                 bookingObj.visitors = approvedVisitors;
                 inmateName = bookingObj.inmateName || bookingObj.inmateFullName || "";
                 updateStats();
@@ -1430,7 +1460,7 @@
             closeDetailsModal();
 
             // 2. Save update to server
-            await changeBookingStatusOnServer(inmateId, "approved", remarksNote, approvedVisitors, inmateName);
+            await changeBookingStatusOnServer(inmateId, "approved", finalRemarks, approvedVisitors, inmateName);
         }
 
         let pendingRejectInmateId = "";
@@ -1471,19 +1501,21 @@
 
         function processStatusChange(inmateId, newStatus, remarks) {
             let inmateName = "";
+            let finalRemarks = remarks;
             // 1. อัปเดตข้อมูลสถานะในความทรงจำเบราว์เซอร์ทันที (Optimistic local update)
             const booking = bookingsCache.find(b => String(b.inmateId).trim() === String(inmateId).trim());
             if (booking) {
                 recordReviewEnd(inmateId);
+                finalRemarks = buildRemarksWithTime(remarks, inmateId);
                 booking.status = newStatus;
-                booking.remarks = remarks;
+                booking.remarks = finalRemarks;
                 inmateName = booking.inmateName || booking.inmateFullName || "";
                 updateStats();
                 renderBookingsTable();
             }
             
             // 2. ส่งคำสั่งไปแก้ไขที่ตาราง Google Sheets เงียบๆ ด้านหลัง (Background save)
-            changeBookingStatusOnServer(inmateId, newStatus, remarks, null, inmateName);
+            changeBookingStatusOnServer(inmateId, newStatus, finalRemarks, null, inmateName);
         }
 
         function resetDemoData() {

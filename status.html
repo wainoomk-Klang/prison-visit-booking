@@ -551,8 +551,8 @@
             document.getElementById("inmateName").innerText = booking.inmateFullName || booking.inmateName || "-";
             document.getElementById("visitTime").innerText = booking.slotText || "-";
             
-            // Set message
-            let msg = booking.remarks || "";
+            // Set message (strip internal officer review-time tag)
+            let msg = String(booking.remarks || "").replace(/\[\[T:[^\]]+\]\]/g, "").trim();
             if (!msg) {
                 if (status === 'approved') msg = "เอกสารหลักฐานผ่านเกณฑ์เรียบร้อย กรุณาเดินทางมาถึงก่อนเวลาอย่างน้อย 30 นาที และกรุณาแต่งกายสุภาพเรียบร้อย (งดเสื้อยืดกางเกงยีนส์รัดรูป)";
                 else if (status === 'rejected') msg = "เอกสารหลักฐานไม่สมบูรณ์ หรือความสัมพันธ์ไม่ตรงเงื่อนไข กรุณาติดต่อตรวจสอบหรือทำการจองลงทะเบียนใหม่อีกครั้ง";
