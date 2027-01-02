@@ -1122,17 +1122,8 @@
                     document.getElementById("cidFeedback").innerText = "✓ ยืนยันสิทธิ์ข้อมูลเดิมของผู้ต้องขังเรียบร้อย";
                     document.getElementById("cidFeedback").style.color = "var(--success)";
 
-                    // Pre-fill time slots grid
+                    // Pre-fill time slots grid (auto-selects fixed schedule for inmate's zone)
                     await updateTimeSlotsGrid();
-
-                    // Pre-select the original slot if it exists in current options
-                    if (booking.zone === inmate.zone) {
-                        const slotCode = getSlotCode(booking.zone, booking.slotText);
-                        const slotEl = document.getElementById(`slot_${slotCode}`);
-                        if (slotEl) {
-                            selectSlot(slotCode, booking.slotText, false);
-                        }
-                    }
 
                     // Pre-fill visitors
                     const visitorsContainer = document.getElementById("visitorsContainer");
